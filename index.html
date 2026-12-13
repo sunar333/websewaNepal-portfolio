@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSewa Nepal | Ratan Bahadur Sunar — Web &amp; App Developer</title>
+  <meta id="meta-description" name="description" content="Portfolio of Ratan Bahadur Sunar (WebSewa Nepal) from Nepalgunj, Nepal. Building modern websites, business apps, school portals, and Android solutions." />
+  <meta id="og-title" property="og:title" content="WebSewa Nepal | Ratan Bahadur Sunar — Web &amp; App Developer" />
+  <meta id="og-description" property="og:description" content="Turning Your Ideas Into Powerful Digital Experiences. Modern websites, business apps, and digital solutions from Nepalgunj, Nepal." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular/Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 Play CDN (Zero build step required for GitHub Pages & static hosting) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070B14',
+            slateDark: '#0D1424',
+            electric: '#2563EB',
+            violetAccent: '#6D28D9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons & Supabase JS SDK v2 -->
+  <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      color: #0F172A;
+      background-color: #FFFFFF;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .nav-link-underline {
+      position: relative;
+    }
+    .nav-link-underline::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, #3B82F6, #7C3AED);
+      transition: width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-link-underline:hover::after,
+    .nav-link-underline:focus-visible::after {
+      width: 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Sticky Navigation (3-Zone Top Bar Contract) -->
+  <header class="sticky top-0 z-40 h-16 bg-obsidian/95 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+      <!-- Zone 1: Single-line Brand Wordmark -->
+      <a href="#home" id="nav-brand" class="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        WebSewa Nepal
+      </a>
+
+      <!-- Zone 2: Clean Single-Line Text Navigation -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#home" class="nav-link-underline hover:text-white transition-colors whitespace-nowrap shrink-0">Home</a>
+        <a href="#about" class="nav-link-underline hover:text-white transition-colors whitespace-nowrap shrink-0">About</a>
+        <a href="#services" class="nav-link-underline hover:text-white transition-colors whitespace-nowrap shrink-0">Services</a>
+        <a href="#skills" class="nav-link-underline hover:text-white transition-colors whitespace-nowrap shrink-0">Skills</a>
+        <a href="#projects" class="nav-link-underline hover:text-white transition-colors whitespace-nowrap shrink-0">Projects</a>
+        <a href="#contact" class="nav-link-underline hover:text-white transition-colors whitespace-nowrap shrink-0">Contact</a>
+      </nav>
+
+      <!-- Zone 3: Single Primary Action + Mobile Trigger -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="#contact" class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 rounded-lg transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+          Hire Me
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-obsidian border-b border-slate-800 px-4 py-4 shadow-xl">
+      <nav aria-label="Mobile Navigation" class="flex flex-col gap-1">
+        <a href="#home" class="mobile-nav-link px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-lg">Home</a>
+        <a href="#about" class="mobile-nav-link px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-lg">About</a>
+        <a href="#services" class="mobile-nav-link px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-lg">Services</a>
+        <a href="#skills" class="mobile-nav-link px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-lg">Skills</a>
+        <a href="#projects" class="mobile-nav-link px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-lg">Projects</a>
+        <a href="#contact" class="mobile-nav-link px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-lg">Contact</a>
+        <div class="pt-2 mt-2 border-t border-slate-800">
+          <a href="#contact" class="mobile-nav-link block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 rounded-lg">
+            Hire Me
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Honest Connection Status / Error Banner (Shown only when live Supabase query fails) -->
+  <div id="supabase-error-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-3 text-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-700 shrink-0"></i>
+        <span id="supabase-error-text">Unable to sync live portfolio updates from Supabase. Showing initial portfolio content.</span>
+      </div>
+      <button id="retry-supabase-btn" type="button" class="px-3 py-1.5 text-xs font-semibold bg-amber-900 text-white rounded-md hover:bg-amber-800 transition-colors whitespace-nowrap">
+        Retry Connection
+      </button>
+    </div>
+  </div>
+
+  <!-- Maintenance Mode Banner (Controlled via admin.html) -->
+  <section id="maintenance-screen" class="hidden min-h-[72vh] bg-obsidian text-white flex items-center justify-center px-4 py-20">
+    <div class="max-w-xl w-full text-center space-y-5 border border-slate-800 bg-slateDark/80 rounded-2xl p-8 sm:p-10">
+      <div class="w-12 h-12 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center mx-auto">
+        <i data-lucide="wrench" class="w-6 h-6"></i>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Portfolio Maintenance in Progress</h1>
+      <p id="maintenance-message-text" class="text-slate-300 leading-relaxed">
+        We are currently updating the portfolio. Please reach out via email or WhatsApp.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+        <a id="maintenance-email-link" href="mailto:contact@websewanepal.com" class="px-5 py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors">
+          Send Email
+        </a>
+        <a href="admin.html" class="px-5 py-2.5 text-sm font-medium border border-slate-700 hover:border-slate-500 text-slate-200 rounded-lg transition-colors">
+          Owner Admin Login
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Public Portfolio Content -->
+  <main id="portfolio-main">
+
+    <!-- B. HERO SECTION (Dark Premium) -->
+    <section id="home" class="relative overflow-hidden bg-obsidian text-white hero-grid-bg">
+      <!-- Subtle electric blue & purple ambient accent glow -->
+      <div aria-hidden="true" class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-violet-700/15 blur-3xl"></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          <!-- Left Column: Typographic Hierarchy & Primary CTAs -->
+          <div class="lg:col-span-7 flex flex-col justify-center space-y-6">
+            <div class="text-xs sm:text-sm font-medium text-blue-300 tracking-wide">
+              <span id="hero-availability">Available for Freelance Projects</span>
+              <span aria-hidden="true" class="mx-2 text-slate-600">·</span>
+              <span id="hero-location" class="text-slate-300">Nepalgunj, Nepal</span>
+            </div>
+
+            <h1 id="hero-heading" class="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.12] text-white" style="text-wrap: balance;">
+              Turning Your Ideas Into Powerful Digital Experiences.
+            </h1>
+
+            <p id="hero-description" class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+              Hello, I'm Ratan Bahadur Sunar, an AI-powered website and application developer from Nepal. I build modern, responsive and practical digital solutions for businesses, schools and individuals.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#projects" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 rounded-lg shadow-lg shadow-blue-950/40 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                <span>View My Projects</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+              <a href="#contact" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-slate-100 bg-slate-900/80 hover:bg-slate-800 border border-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
+                <span>Hire Me</span>
+              </a>
+            </div>
+
+            <!-- Unboxed Technology Stack Line -->
+            <div class="pt-6 border-t border-slate-800/80">
+              <p class="text-xs text-slate-400 mb-2 font-medium">Core Focus &amp; Stack</p>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-slate-200 font-mono-tabular">
+                <span>HTML5</span>
+                <span aria-hidden="true" class="text-slate-600">·</span>
+                <span>Tailwind CSS</span>
+                <span aria-hidden="true" class="text-slate-600">·</span>
+                <span>JavaScript ES6+</span>
+                <span aria-hidden="true" class="text-slate-600">·</span>
+                <span>Supabase</span>
+                <span aria-hidden="true" class="text-slate-600">·</span>
+                <span>Android Apps</span>
+                <span aria-hidden="true" class="text-slate-600">·</span>
+                <span>AI-Assisted Workflows</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Visual Showcase + Developer Profile Card -->
+          <div class="lg:col-span-5 flex flex-col">
+            <div class="relative flex-1 rounded-2xl overflow-hidden border border-slate-800 bg-slateDark flex flex-col justify-between">
+              <div class="relative h-64 sm:h-72 lg:h-full min-h-[280px] w-full bg-slate-900 overflow-hidden">
+                <img
+                  src="src/assets/images/hero_dev_workspace_1797055822205.jpg"
+                  alt="Modern software development workstation for WebSewa Nepal"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                />
+                <div class="hidden w-full h-full bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-6">
+                  <svg viewBox="0 0 240 140" class="w-48 h-28 text-blue-400/70" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="20" y="16" width="200" height="108" rx="8" />
+                    <line x1="20" y1="36" x2="220" y2="36" />
+                    <rect x="36" y="50" width="76" height="56" rx="4" />
+                    <line x1="128" y1="56" x2="200" y2="56" />
+                    <line x1="128" y1="72" x2="188" y2="72" />
+                    <line x1="128" y1="88" x2="174" y2="88" />
+                  </svg>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent"></div>
+              </div>
+
+              <!-- Profile Summary Anchored at Bottom of Visual Frame -->
+              <div class="relative p-5 sm:p-6 bg-obsidian/90 backdrop-blur-md border-t border-slate-800/90 flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl overflow-hidden border border-slate-700 shrink-0 bg-slate-800">
+                  <img
+                    id="hero-profile-img"
+                    src="src/assets/images/ratan_profile_portrait_1797055823795.jpg"
+                    alt="Ratan Bahadur Sunar portrait"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  <div class="hidden w-full h-full flex items-center justify-center text-slate-300 font-display font-bold text-lg">RS</div>
+                </div>
+                <div class="min-w-0">
+                  <p id="hero-personal-name" class="font-display text-base font-semibold text-white truncate">Ratan Bahadur Sunar</p>
+                  <p id="hero-profession" class="text-xs sm:text-sm text-slate-300 line-clamp-2">Self-Taught AI-Powered Web &amp; Application Developer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. ABOUT ME -->
+    <section id="about" class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square max-w-md mx-auto lg:mx-0">
+              <img
+                id="about-profile-img"
+                src="src/assets/images/ratan_profile_portrait_1797055823795.jpg"
+                alt="Ratan Bahadur Sunar — Developer from Nepalgunj, Nepal"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                class="w-full h-full object-cover"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <div class="hidden w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center text-slate-600 p-8 text-center">
+                <i data-lucide="user" class="w-12 h-12 mb-3 text-slate-400"></i>
+                <span class="font-display font-semibold text-lg">Ratan Bahadur Sunar</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <p class="text-sm font-semibold text-blue-600 mb-2">Developer Profile</p>
+              <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">About Me</h2>
+            </div>
+
+            <div id="about-me-content" class="space-y-4 text-slate-600 text-base sm:text-lg leading-relaxed">
+              <p>
+                I'm Ratan Bahadur Sunar, a self-taught developer from Nepalgunj, Nepal. I use modern AI tools and web technologies to turn ideas into useful websites and applications.
+              </p>
+              <p>
+                I enjoy building digital solutions for schools, businesses and individuals. My focus is clean design, practical functionality, mobile-friendly experiences and continuous learning.
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Based In</p>
+                <p id="about-location" class="text-sm font-semibold text-slate-900 mt-1">Nepalgunj, Nepal</p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-slate-500">Brand</p>
+                <p id="about-brand" class="text-sm font-semibold text-slate-900 mt-1">WebSewa Nepal</p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-slate-500">Working With</p>
+                <p class="text-sm font-semibold text-slate-900 mt-1">Schools, Businesses &amp; Global Clients</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. SERVICES -->
+    <section id="services" class="py-16 sm:py-24 bg-slate-50 border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <p class="text-sm font-semibold text-blue-600 mb-2">What I Build</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Practical Services for Growth</h2>
+          <p class="text-slate-600 mt-3 text-base sm:text-lg">
+            Focused web, mobile, and database solutions crafted for reliability, clarity, and everyday usability.
+          </p>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated dynamically via JS / Supabase -->
+        </div>
+      </div>
+    </section>
+
+    <!-- E. PROJECT PORTFOLIO -->
+    <section id="projects" class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <p class="text-sm font-semibold text-blue-600 mb-2">Selected Work &amp; Concepts</p>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Project Showcase</h2>
+            <p class="text-slate-600 mt-3 text-base sm:text-lg">
+              Demonstrations, functional concepts, and personal projects built to solve real problems for schools, businesses, and families.
+            </p>
+          </div>
+
+          <!-- Interactive Category Filter Tabs -->
+          <div id="project-filters" role="tablist" aria-label="Filter projects by category" class="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl w-fit">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Populated dynamically via JS / Supabase -->
+        </div>
+      </div>
+    </section>
+
+    <!-- F. SKILLS -->
+    <section id="skills" class="py-16 sm:py-24 bg-slate-50 border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <p class="text-sm font-semibold text-blue-600 mb-2">Technical Toolkit</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Skills &amp; Technologies</h2>
+          <p class="text-slate-600 mt-3 text-base sm:text-lg">
+            Core web, database, mobile, and AI-assisted technologies I use to build responsive digital products.
+          </p>
+        </div>
+
+        <div id="skills-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <!-- Populated dynamically via JS / Supabase -->
+        </div>
+      </div>
+    </section>
+
+    <!-- G. WHY WORK WITH ME? -->
+    <section id="why-me" class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <p class="text-sm font-semibold text-blue-600">Client Partnership</p>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Why Work With Me?</h2>
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+              Whether you run a local school in Nepal or need a dedicated freelance developer internationally, you work directly with the builder from initial discussion through launch.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+            <div class="p-5 rounded-xl border border-slate-200 bg-white">
+              <h3 class="font-display text-base font-semibold text-slate-900">Affordable Digital Solutions</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Practical pricing structured for small businesses, schools, and growing teams.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-slate-200 bg-white">
+              <h3 class="font-display text-base font-semibold text-slate-900">Modern Website Design</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Clean, contemporary layouts that represent your brand professionally.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-slate-200 bg-white">
+              <h3 class="font-display text-base font-semibold text-slate-900">Mobile-Friendly Development</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Responsive layouts tested for Android phones, tablets, and desktop screens.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-slate-200 bg-white">
+              <h3 class="font-display text-base font-semibold text-slate-900">Direct Communication</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Clear updates and direct feedback with the developer building your project.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-slate-200 bg-white">
+              <h3 class="font-display text-base font-semibold text-slate-900">Customer-Focused Approach</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Features tailored around what your visitors and staff actually need.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-slate-200 bg-white">
+              <h3 class="font-display text-base font-semibold text-slate-900">Ongoing Support</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Reliable post-launch maintenance, updates, and technical assistance.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-slate-200 bg-white sm:col-span-2">
+              <h3 class="font-display text-base font-semibold text-slate-900">Continuous Learning</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">Staying sharp with modern web standards, Supabase cloud architecture, and AI-assisted workflows.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- H. WORK PROCESS -->
+    <section id="process" class="py-16 sm:py-24 bg-obsidian text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <p class="text-sm font-semibold text-blue-400 mb-2">How We Collaborate</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">Simple 4-Step Work Process</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="p-6 rounded-xl border border-slate-800 bg-slateDark/70 space-y-3">
+            <span class="font-mono-tabular text-sm font-semibold text-blue-400">01</span>
+            <h3 class="font-display text-lg font-semibold text-white">01. Discuss Your Idea</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">We talk through your goals, target audience, required features, and timeline.</p>
+          </div>
+          <div class="p-6 rounded-xl border border-slate-800 bg-slateDark/70 space-y-3">
+            <span class="font-mono-tabular text-sm font-semibold text-blue-400">02</span>
+            <h3 class="font-display text-lg font-semibold text-white">02. Plan &amp; Design</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">I map out the page structure, database schema, and mobile-first visual layout.</p>
+          </div>
+          <div class="p-6 rounded-xl border border-slate-800 bg-slateDark/70 space-y-3">
+            <span class="font-mono-tabular text-sm font-semibold text-blue-400">03</span>
+            <h3 class="font-display text-lg font-semibold text-white">03. Development &amp; Testing</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">Clean code, database integration, security rules, and cross-device testing.</p>
+          </div>
+          <div class="p-6 rounded-xl border border-slate-800 bg-slateDark/70 space-y-3">
+            <span class="font-mono-tabular text-sm font-semibold text-blue-400">04</span>
+            <h3 class="font-display text-lg font-semibold text-white">04. Launch &amp; Support</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">Smooth deployment, walkthrough of your admin tools, and ongoing maintenance.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- I. CONTACT SECTION -->
+    <section id="contact" class="py-16 sm:py-24 bg-slate-50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          <!-- Contact Information -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <p class="text-sm font-semibold text-blue-600 mb-2">Start a Conversation</p>
+              <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Get In Touch</h2>
+              <p class="text-slate-600 mt-3 text-base leading-relaxed">
+                Have a website, school portal, business app, or freelance project in mind? Send a message directly or reach out via WhatsApp and email.
+              </p>
+            </div>
+
+            <div class="space-y-4 pt-2">
+              <a id="contact-whatsapp-link" href="https://wa.me/9779800000000" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-300 transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-500">WhatsApp</p>
+                  <p id="contact-whatsapp-text" class="text-sm font-semibold text-slate-900 truncate">+977 9800000000</p>
+                </div>
+              </a>
+
+              <a id="contact-email-link" href="mailto:contact@websewanepal.com" class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-300 transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-500">Email</p>
+                  <p id="contact-email-text" class="text-sm font-semibold text-slate-900 truncate">contact@websewanepal.com</p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-500">Location</p>
+                  <p id="contact-location-text" class="text-sm font-semibold text-slate-900 truncate">Nepalgunj, Nepal</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Social Links -->
+            <div class="pt-2">
+              <p class="text-xs font-semibold text-slate-500 mb-3">Connect Online</p>
+              <div id="contact-social-links" class="flex flex-wrap items-center gap-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="lg:col-span-7">
+            <form id="contact-form" novalidate class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="sender-name" class="block text-sm font-medium text-slate-800 mb-1.5">Your Name <span class="text-red-600">*</span></label>
+                  <input id="sender-name" name="sender_name" type="text" required minlength="2" maxlength="120" placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+                <div>
+                  <label for="sender-email" class="block text-sm font-medium text-slate-800 mb-1.5">Email Address <span class="text-red-600">*</span></label>
+                  <input id="sender-email" name="sender_email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="sender-phone" class="block text-sm font-medium text-slate-800 mb-1.5">Phone / WhatsApp (Optional)</label>
+                  <input id="sender-phone" name="sender_phone" type="tel" maxlength="40" placeholder="+977 98..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                </div>
+                <div>
+                  <label for="project-type" class="block text-sm font-medium text-slate-800 mb-1.5">Service / Inquiry Type</label>
+                  <select id="project-type" name="project_type" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="General Inquiry">General Inquiry</option>
+                    <option value="School Website Development">School Website Development</option>
+                    <option value="Business Website Development">Business Website Development</option>
+                    <option value="E-commerce Website Development">E-commerce Website Development</option>
+                    <option value="Android Application Development">Android Application Development</option>
+                    <option value="Custom Web Applications">Custom Web Applications</option>
+                    <option value="Admin Dashboard Development">Admin Dashboard Development</option>
+                    <option value="Supabase Database Integration">Supabase Database Integration</option>
+                    <option value="Website Maintenance">Website Maintenance</option>
+                    <option value="AI-Powered Digital Solutions">AI-Powered Digital Solutions</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="subject" class="block text-sm font-medium text-slate-800 mb-1.5">Subject <span class="text-red-600">*</span></label>
+                <input id="subject" name="subject" type="text" required minlength="2" maxlength="200" placeholder="Project inquiry or job opportunity" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+              </div>
+
+              <div>
+                <label for="message" class="block text-sm font-medium text-slate-800 mb-1.5">Project Details / Message <span class="text-red-600">*</span></label>
+                <textarea id="message" name="message" rows="5" required minlength="10" maxlength="4000" placeholder="Describe what you want to build, your goals, and preferred timeline..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+              </div>
+
+              <!-- Form Status Feedback -->
+              <div id="contact-form-feedback" class="hidden rounded-lg p-3.5 text-sm" role="alert"></div>
+
+              <div class="flex items-center justify-between gap-4 pt-1">
+                <p class="text-xs text-slate-500">Messages are stored privately and reviewed only by the portfolio owner.</p>
+                <button id="contact-submit-btn" type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition-all whitespace-nowrap shrink-0">
+                  <span>Send Message</span>
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- J. FOOTER -->
+  <footer class="bg-obsidian text-slate-300 border-t border-slate-800 py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div class="space-y-2">
+        <p id="footer-identity" class="font-display text-base font-bold text-white">WebSewa Nepal | Ratan Bahadur Sunar</p>
+        <p id="footer-tagline" class="text-sm text-slate-400">"Your Ideas. Our Technology. Digital Growth."</p>
+        <p id="footer-copyright" class="text-xs text-slate-500 pt-1">&copy; <span id="footer-year"></span> WebSewa Nepal. Nepalgunj, Nepal.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 text-sm">
+        <a href="#home" class="hover:text-white transition-colors">Home</a>
+        <a href="#about" class="hover:text-white transition-colors">About</a>
+        <a href="#services" class="hover:text-white transition-colors">Services</a>
+        <a href="#projects" class="hover:text-white transition-colors">Projects</a>
+        <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+        <a href="admin.html" class="text-slate-400 hover:text-white transition-colors">Owner Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Lightbox Modal -->
+  <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-project-title" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl">
+      <div class="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 sticky top-0 bg-white z-10">
+        <div id="modal-project-meta" class="text-xs font-medium text-slate-500"></div>
+        <button id="modal-close-btn" type="button" aria-label="Close project details" class="w-9 h-9 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div id="modal-project-media" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[4/3]"></div>
+        <h3 id="modal-project-title" class="font-display text-2xl font-bold text-slate-900"></h3>
+        <p id="modal-project-description" class="text-slate-600 leading-relaxed"></p>
+        <div>
+          <p class="text-xs font-semibold text-slate-500 mb-1.5">Technologies Used</p>
+          <p id="modal-project-tech" class="text-sm font-mono-tabular text-slate-800"></p>
+        </div>
+        <div id="modal-project-links" class="flex flex-wrap items-center gap-3 pt-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic (Vanilla ES6+) -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. SUPABASE CONFIGURATION (Public URL & Publishable Key)
+      // =========================================================================
+      const SUPABASE_URL = 'https://gxdfyickxhyktzpwmojf.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_2RyRQ5cQDHnYJSwAi2htog_7RtY5WoI';
+
+      // =========================================================================
+      // 2. AUTHENTIC INITIAL DATA (Fallback before Supabase key/tables are active)
+      // =========================================================================
+      const INITIAL_SETTINGS = {
+        website_name: 'WebSewa Nepal',
+        personal_name: 'Ratan Bahadur Sunar',
+        profession: 'Self-Taught AI-Powered Web & Application Developer',
+        hero_heading: 'Turning Your Ideas Into Powerful Digital Experiences.',
+        hero_description: "Hello, I'm Ratan Bahadur Sunar, an AI-powered website and application developer from Nepal. I build modern, responsive and practical digital solutions for businesses, schools and individuals.",
+        about_me: "I'm Ratan Bahadur Sunar, a self-taught developer from Nepalgunj, Nepal. I use modern AI tools and web technologies to turn ideas into useful websites and applications.\n\nI enjoy building digital solutions for schools, businesses and individuals. My focus is clean design, practical functionality, mobile-friendly experiences and continuous learning.",
+        profile_photo_url: 'src/assets/images/ratan_profile_portrait_1797055823795.jpg',
+        location: 'Nepalgunj, Nepal',
+        availability_status: 'Available for Freelance Projects',
+        footer_tagline: 'Your Ideas. Our Technology. Digital Growth.',
+        seo_title: 'WebSewa Nepal | Ratan Bahadur Sunar — Web & App Developer',
+        seo_description: 'Portfolio of Ratan Bahadur Sunar (WebSewa Nepal) from Nepalgunj, Nepal. Building modern websites, business apps, school portals, and Android solutions.',
+        whatsapp_number: '+977 9800000000',
+        business_email: 'ratan@websewanepal.com',
+        contact_email: 'contact@websewanepal.com',
+        show_about: true,
+        show_services: true,
+        show_skills: true,
+        show_projects: true,
+        show_why_me: true,
+        show_process: true,
+        show_contact: true,
+        maintenance_mode: false,
+        maintenance_message: 'Portfolio updates are currently underway. Please reach out directly via email or WhatsApp.'
+      };
+
+      const INITIAL_SERVICES = [
+        { id: 's1', title: 'School Website Development', description: 'Responsive school websites featuring notices, admission inquiries, academic calendars, and gallery sections tailored for educational institutions.', icon_name: 'graduation-cap' },
+        { id: 's2', title: 'Business Website Development', description: 'Clean, fast-loading company websites designed to present your services clearly, build customer trust, and capture inquiries.', icon_name: 'building-2' },
+        { id: 's3', title: 'E-commerce Website Development', description: 'Practical online storefronts with product catalogs, mobile-friendly browsing, cart workflows, and order inquiry integration.', icon_name: 'shopping-bag' },
+        { id: 's4', title: 'Android Application Development', description: 'Focused mobile applications for Android devices built for day-to-day utility, local businesses, and community tools.', icon_name: 'smartphone' },
+        { id: 's5', title: 'Custom Web Applications', description: 'Tailored browser-based tools built around your specific workflow—from record keeping to client portals.', icon_name: 'layout-grid' },
+        { id: 's6', title: 'Admin Dashboard Development', description: 'Private management panels that let you update content, review inquiries, and organize records without editing code.', icon_name: 'sliders-horizontal' },
+        { id: 's7', title: 'Supabase Database Integration', description: 'Structured PostgreSQL databases, user authentication, file storage, and row-level security policies.', icon_name: 'database' },
+        { id: 's8', title: 'Website Maintenance', description: 'Ongoing updates, layout adjustments, content changes, and reliability checks to keep your site running smoothly.', icon_name: 'wrench' },
+        { id: 's9', title: 'AI-Powered Digital Solutions', description: 'Practical integration of modern AI workflows and smart automation tools to solve everyday business tasks.', icon_name: 'sparkles' }
+      ];
+
+      const INITIAL_PROJECTS = [
+        {
+          id: 'p1',
+          title: 'Kopila Vidhya Sadan School Website Demo',
+          description: 'A responsive school website demonstration showcasing institutional pages, admissions information, notice boards, and mobile-first navigation designed for Nepali schools.',
+          category: 'School & Education',
+          status: 'Demo',
+          technologies: ['HTML5', 'Tailwind CSS', 'JavaScript', 'Responsive Design'],
+          image_url: 'src/assets/images/project_kopila_school_1797055822944.jpg',
+          live_demo_url: '',
+          github_url: ''
+        },
+        {
+          id: 'p2',
+          title: 'Karobar Business Management Application',
+          description: 'A practical business management application concept built to track daily sales, inventory stock, expenses, and customer balances in a clean web interface.',
+          category: 'Business App',
+          status: 'Concept',
+          technologies: ['JavaScript', 'Tailwind CSS', 'Supabase', 'Database Integration'],
+          image_url: 'src/assets/images/project_karobar_app_1797055822739.jpg',
+          live_demo_url: '',
+          github_url: ''
+        },
+        {
+          id: 'p3',
+          title: 'Poultry Management Application',
+          description: 'A personal project exploring daily flock records, feed consumption tracking, mortality logs, and batch summaries for small and medium poultry farms.',
+          category: 'Business App',
+          status: 'Personal Project',
+          technologies: ['HTML5', 'JavaScript', 'Supabase', 'Responsive Design'],
+          image_url: 'src/assets/images/project_poultry_app_1797055823041.jpg',
+          live_demo_url: '',
+          github_url: ''
+        },
+        {
+          id: 'p4',
+          title: 'Local Business Website',
+          description: 'A clean, conversion-oriented website demonstration for local businesses in Nepal featuring service showcases, WhatsApp inquiry links, and location details.',
+          category: 'Websites',
+          status: 'Demo',
+          technologies: ['HTML5', 'CSS3', 'Tailwind CSS', 'JavaScript'],
+          image_url: '',
+          live_demo_url: '',
+          github_url: ''
+        },
+        {
+          id: 'p5',
+          title: 'Family Safety Application',
+          description: 'An Android-focused personal project concept designed around quick emergency contact alerts, check-in status sharing, and clear single-tap accessibility.',
+          category: 'Mobile App',
+          status: 'Concept',
+          technologies: ['Android Development', 'JavaScript', 'Database Integration'],
+          image_url: 'src/assets/images/project_family_safety_1797055821674.jpg',
+          live_demo_url: '',
+          github_url: ''
+        }
+      ];
+
+      const INITIAL_SKILLS = [
+        { name: 'HTML5', icon_name: 'file-code-2', category: 'Frontend' },
+        { name: 'CSS3', icon_name: 'palette', category: 'Frontend' },
+        { name: 'JavaScript', icon_name: 'braces', category: 'Frontend' },
+        { name: 'Tailwind CSS', icon_name: 'wind', category: 'Frontend' },
+        { name: 'Supabase', icon_name: 'database', category: 'Backend' },
+        { name: 'GitHub', icon_name: 'git-branch', category: 'Workflow' },
+        { name: 'AI-Assisted Development', icon_name: 'cpu', category: 'Workflow' },
+        { name: 'Android Development', icon_name: 'smartphone', category: 'Mobile' },
+        { name: 'Responsive Design', icon_name: 'monitor-smartphone', category: 'Frontend' },
+        { name: 'Database Integration', icon_name: 'layers', category: 'Backend' }
+      ];
+
+      const INITIAL_SOCIAL_LINKS = [
+        { platform: 'Facebook', label: 'Facebook', url: 'https://facebook.com/', icon_name: 'facebook' },
+        { platform: 'GitHub', label: 'GitHub', url: 'https://github.com/', icon_name: 'github' }
+      ];
+
+      // =========================================================================
+      // 3. STATE, SUPABASE SINGLETON & SECURITY HELPERS
+      // =========================================================================
+      const STORAGE_BUCKET = 'portfolio-media';
+      let supabaseClient = null;
+      let realtimeChannel = null;
+      let realtimeSubscribed = false;
+      let hasLoadedLiveOnce = false;
+      let lastFetchAt = 0;
+      let isFetchingLive = false;
+      let syncDebounceTimer = null;
+
+      let state = {
+        settings: INITIAL_SETTINGS,
+        services: INITIAL_SERVICES,
+        projects: INITIAL_PROJECTS,
+        skills: INITIAL_SKILLS,
+        socialLinks: INITIAL_SOCIAL_LINKS,
+        activeCategory: 'All',
+        isSubmitting: false
+      };
+
+      function getPublicSupabaseClient() {
+        if (supabaseClient) return supabaseClient;
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          return null;
+        }
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          },
+          global: {
+            fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' })
+          }
+        });
+        return supabaseClient;
+      }
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url, allowRelative = false) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (!trimmed) return '';
+        if (allowRelative && /^src\/assets\/[a-zA-Z0-9_./-]+$/.test(trimmed)) {
+          return trimmed;
+        }
+        try {
+          const parsed = new URL(trimmed);
+          if (['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) {
+            return parsed.href;
+          }
+        } catch {
+          return '';
+        }
+        return '';
+      }
+
+      // Resolves either a full public URL, local src/assets/ path, OR a raw storage path in portfolio-media
+      function resolveMediaUrl(value, allowRelative = true) {
+        if (!value || typeof value !== 'string') return '';
+        const trimmed = value.trim();
+        if (!trimmed) return '';
+        const direct = safeUrl(trimmed, allowRelative);
+        if (direct) return direct;
+
+        // Treat safe relative storage paths (e.g. "17970-photo.png" or "portfolio-media/17970-photo.png")
+        if (!trimmed.includes('..') && !/^[a-zA-Z]+:/.test(trimmed)) {
+          const cleanPath = trimmed.replace(/^\/+/, '').replace(/^portfolio-media\/+/, '');
+          if (cleanPath && /^[a-zA-Z0-9_./-]+$/.test(cleanPath)) {
+            const client = getPublicSupabaseClient();
+            if (client) {
+              const { data } = client.storage.from(STORAGE_BUCKET).getPublicUrl(cleanPath);
+              if (data?.publicUrl) return safeUrl(data.publicUrl, false);
+            }
+            return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodeURI(cleanPath)}`;
+          }
+        }
+        return '';
+      }
+
+      function applyImageSource(imgEl, url) {
+        if (!imgEl) return;
+        const fallbackEl = imgEl.nextElementSibling;
+        if (!url) {
+          imgEl.removeAttribute('src');
+          imgEl.style.display = 'none';
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+          return;
+        }
+        imgEl.style.display = '';
+        if (fallbackEl) fallbackEl.classList.add('hidden');
+        if (imgEl.getAttribute('src') !== url) {
+          imgEl.setAttribute('src', url);
+        }
+      }
+
+      function sanitizeIconName(name) {
+        if (!name || typeof name !== 'string') return 'code-2';
+        return /^[a-z0-9-]+$/.test(name.trim()) ? name.trim() : 'code-2';
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function formatWhatsappFromLink(url) {
+        if (!url || typeof url !== 'string') return null;
+        const digits = url.replace(/[^0-9]/g, '');
+        if (!digits) return null;
+        return {
+          digits,
+          href: `https://wa.me/${digits}`,
+          display: `+${digits}`
+        };
+      }
+
+      // =========================================================================
+      // 4. DOM RENDERERS
+      // =========================================================================
+      function renderSettings(s, socialLinks = state.socialLinks) {
+        const settings = { ...INITIAL_SETTINGS, ...s };
+        state.settings = settings;
+
+        document.title = settings.seo_title || `${settings.website_name} | ${settings.personal_name}`;
+        const metaDesc = document.getElementById('meta-description');
+        const ogTitle = document.getElementById('og-title');
+        const ogDesc = document.getElementById('og-description');
+        if (metaDesc) metaDesc.setAttribute('content', settings.seo_description || '');
+        if (ogTitle) ogTitle.setAttribute('content', settings.seo_title || document.title);
+        if (ogDesc) ogDesc.setAttribute('content', settings.seo_description || '');
+
+        document.getElementById('nav-brand').textContent = settings.website_name;
+        document.getElementById('hero-availability').textContent = settings.availability_status;
+        document.getElementById('hero-location').textContent = settings.location;
+        document.getElementById('hero-heading').textContent = settings.hero_heading;
+        document.getElementById('hero-description').textContent = settings.hero_description;
+        document.getElementById('hero-personal-name').textContent = settings.personal_name;
+        document.getElementById('hero-profession').textContent = settings.profession;
+        document.getElementById('about-location').textContent = settings.location;
+        document.getElementById('about-brand').textContent = settings.website_name;
+
+        const aboutContainer = document.getElementById('about-me-content');
+        aboutContainer.innerHTML = '';
+        String(settings.about_me || '')
+          .split(/\n\s*\n/)
+          .filter(Boolean)
+          .forEach((paragraph) => {
+            const p = document.createElement('p');
+            p.textContent = paragraph.trim();
+            aboutContainer.appendChild(p);
+          });
+
+        const photoUrl = resolveMediaUrl(settings.profile_photo_url, true) || INITIAL_SETTINGS.profile_photo_url;
+        applyImageSource(document.getElementById('hero-profile-img'), photoUrl);
+        applyImageSource(document.getElementById('about-profile-img'), photoUrl);
+
+        // Resolve WhatsApp & Email seamlessly between site_settings and social_links
+        const socialWa = (socialLinks || []).find((l) => (l.platform || '').toLowerCase() === 'whatsapp' && safeUrl(l.url, false));
+        const socialEmail = (socialLinks || []).find((l) => (l.platform || '').toLowerCase() === 'email' && safeUrl(l.url, false));
+
+        const settingsTime = Date.parse(settings.updated_at || '') || 0;
+        const waSocialTime = Date.parse(socialWa?.updated_at || '') || 0;
+        const parsedWa = formatWhatsappFromLink(socialWa?.url);
+        const useSocialWa = Boolean(
+          parsedWa && (
+            !settings.whatsapp_number ||
+            settings.whatsapp_number.trim() === INITIAL_SETTINGS.whatsapp_number ||
+            waSocialTime > settingsTime
+          )
+        );
+
+        const cleanWa = useSocialWa ? parsedWa.digits : (settings.whatsapp_number || '').replace(/[^0-9]/g, '');
+        const waDisplayText = useSocialWa ? parsedWa.display : (settings.whatsapp_number || '');
+        const waLink = document.getElementById('contact-whatsapp-link');
+        waLink.href = cleanWa ? `https://wa.me/${cleanWa}` : '#contact';
+        document.getElementById('contact-whatsapp-text').textContent = waDisplayText;
+
+        const emailSocialTime = Date.parse(socialEmail?.updated_at || '') || 0;
+        const socialEmailAddr = socialEmail?.url?.startsWith('mailto:')
+          ? decodeURIComponent(socialEmail.url.slice(7).split('?')[0]).trim()
+          : '';
+        const baseEmail = settings.contact_email || settings.business_email || INITIAL_SETTINGS.contact_email;
+        const useSocialEmail = Boolean(
+          socialEmailAddr && (
+            baseEmail === INITIAL_SETTINGS.contact_email ||
+            emailSocialTime > settingsTime
+          )
+        );
+        const emailAddr = useSocialEmail ? socialEmailAddr : baseEmail;
+
+        document.getElementById('contact-email-link').href = `mailto:${encodeURIComponent(emailAddr)}`;
+        document.getElementById('contact-email-text').textContent = emailAddr;
+        document.getElementById('contact-location-text').textContent = settings.location;
+
+        document.getElementById('footer-identity').textContent = `${settings.website_name} | ${settings.personal_name}`;
+        document.getElementById('footer-tagline').textContent = `"${settings.footer_tagline}"`;
+        const footerCopyright = document.getElementById('footer-copyright');
+        if (footerCopyright) {
+          const year = String(new Date().getFullYear());
+          footerCopyright.textContent = `\u00A9 ${year} ${settings.website_name}. ${settings.location}.`;
+        }
+
+        // Section visibility toggles
+        document.getElementById('about').classList.toggle('hidden', settings.show_about === false);
+        document.getElementById('services').classList.toggle('hidden', settings.show_services === false);
+        document.getElementById('skills').classList.toggle('hidden', settings.show_skills === false);
+        document.getElementById('projects').classList.toggle('hidden', settings.show_projects === false);
+        document.getElementById('why-me').classList.toggle('hidden', settings.show_why_me === false);
+        document.getElementById('process').classList.toggle('hidden', settings.show_process === false);
+        document.getElementById('contact').classList.toggle('hidden', settings.show_contact === false);
+
+        // Maintenance mode toggle
+        const isMaint = settings.maintenance_mode === true;
+        document.getElementById('maintenance-screen').classList.toggle('hidden', !isMaint);
+        document.getElementById('portfolio-main').classList.toggle('hidden', isMaint);
+        if (isMaint) {
+          document.getElementById('maintenance-message-text').textContent = settings.maintenance_message || '';
+          document.getElementById('maintenance-email-link').href = `mailto:${encodeURIComponent(emailAddr)}`;
+        }
+      }
+
+      function renderServices(services) {
+        state.services = services || [];
+        const grid = document.getElementById('services-grid');
+        const selectEl = document.getElementById('project-type');
+
+        if (selectEl) {
+          const currentVal = selectEl.value;
+          const options = ['General Inquiry', ...(services || []).map((s) => s.title).filter(Boolean)];
+          const uniqueOpts = [...new Set(options)];
+          selectEl.innerHTML = '';
+          uniqueOpts.forEach((optLabel) => {
+            selectEl.add(new Option(optLabel, optLabel));
+          });
+          if (uniqueOpts.includes(currentVal)) {
+            selectEl.value = currentVal;
+          }
+        }
+
+        if (!services || services.length === 0) {
+          grid.innerHTML = '<div class="col-span-full p-8 text-center rounded-xl border border-slate-200 bg-white text-slate-600">No services are currently published.</div>';
+          return;
+        }
+
+        grid.innerHTML = services.map((service) => {
+          const icon = sanitizeIconName(service.icon_name);
+          const title = escapeHtml(service.title);
+          const desc = escapeHtml(service.description);
+          return `
+            <article class="flex flex-col justify-between p-6 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition-colors">
+              <div>
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                  <i data-lucide="${icon}" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display text-lg font-semibold text-slate-900">${title}</h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">${desc}</p>
+              </div>
+              <div class="pt-5 mt-5 border-t border-slate-100">
+                <button type="button" data-service-inquire="${title}" class="service-inquire-btn inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+                  <span>Request Service</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.service-inquire-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const serviceTitle = btn.getAttribute('data-service-inquire') || 'General Inquiry';
+            const inquirySelect = document.getElementById('project-type');
+            if (inquirySelect) {
+              const matchingOption = Array.from(inquirySelect.options).find((opt) => opt.value === serviceTitle);
+              if (matchingOption) {
+                inquirySelect.value = serviceTitle;
+              } else {
+                const newOpt = new Option(serviceTitle, serviceTitle);
+                inquirySelect.add(newOpt);
+                inquirySelect.value = serviceTitle;
+              }
+            }
+            const subjectEl = document.getElementById('subject');
+            if (subjectEl && !subjectEl.value.trim()) {
+              subjectEl.value = `Inquiry: ${serviceTitle}`;
+            }
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('sender-name').focus({ preventScroll: true });
+          });
+        });
+
+        refreshIcons();
+      }
+
+      function renderProjectFallbackSvg(title) {
+        return `
+          <div class="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 flex flex-col items-center justify-center p-6 text-center text-white">
+            <svg viewBox="0 0 180 100" class="w-32 h-20 text-blue-400/80 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="12" y="10" width="156" height="80" rx="6" />
+              <line x1="12" y1="26" x2="168" y2="26" />
+              <rect x="24" y="38" width="56" height="40" rx="3" />
+              <line x1="92" y1="44" x2="152" y2="44" />
+              <line x1="92" y1="58" x2="140" y2="58" />
+              <line x1="92" y1="72" x2="128" y2="72" />
+            </svg>
+            <span class="font-display text-sm font-semibold text-slate-200 line-clamp-1">${escapeHtml(title)}</span>
+          </div>
+        `;
+      }
+
+      function renderProjectFilters() {
+        const container = document.getElementById('project-filters');
+        const categories = ['All', ...new Set(state.projects.map((p) => p.category).filter(Boolean))];
+        if (!categories.includes(state.activeCategory)) {
+          state.activeCategory = 'All';
+        }
+
+        container.innerHTML = categories.map((cat) => {
+          const isActive = cat === state.activeCategory;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive ? 'true' : 'false'}"
+              data-category="${escapeHtml(cat)}"
+              class="project-filter-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                isActive ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }"
+            >
+              ${escapeHtml(cat)}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.project-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeCategory = btn.getAttribute('data-category') || 'All';
+            renderProjectFilters();
+            renderProjects();
+          });
+        });
+      }
+
+      function renderProjects() {
+        const grid = document.getElementById('projects-grid');
+        const filtered = state.activeCategory === 'All'
+          ? state.projects
+          : state.projects.filter((p) => p.category === state.activeCategory);
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-span-full p-10 text-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-600">No projects published in this category yet.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map((project) => {
+          const imgUrl = resolveMediaUrl(project.image_url, true);
+          const demoUrl = safeUrl(project.live_demo_url, false);
+          const gitUrl = safeUrl(project.github_url, false);
+          const techLine = Array.isArray(project.technologies)
+            ? project.technologies.map(escapeHtml).join(' / ')
+            : '';
+
+          const mediaHtml = imgUrl
+            ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(project.title)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+               <div class="hidden w-full h-full">${renderProjectFallbackSvg(project.title)}</div>`
+            : renderProjectFallbackSvg(project.title);
+
+          return `
+            <article class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-blue-300 transition-colors">
+              <div>
+                <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-200">
+                  ${mediaHtml}
+                </div>
+                <div class="p-6 space-y-3">
+                  <!-- Clean unboxed metadata (Zero-Pill Discipline) -->
+                  <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <span class="text-blue-700 font-semibold">${escapeHtml(project.status)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${escapeHtml(project.category)}</span>
+                  </div>
+                  <h3 class="font-display text-lg font-bold text-slate-900 leading-snug">${escapeHtml(project.title)}</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">${escapeHtml(project.description)}</p>
+                  ${techLine ? `<p class="text-xs font-mono-tabular text-slate-500 pt-1">${techLine}</p>` : ''}
+                </div>
+              </div>
+              <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" data-project-id="${escapeHtml(project.id)}" class="view-project-btn inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors">
+                  <span>View Details</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </button>
+                <div class="flex items-center gap-4 text-xs font-semibold">
+                  ${demoUrl ? `<a href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Live Demo</a>` : ''}
+                  ${gitUrl ? `<a href="${escapeHtml(gitUrl)}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900 hover:underline">GitHub</a>` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.view-project-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-project-id');
+            const project = state.projects.find((item) => String(item.id) === String(id));
+            if (project) openProjectModal(project);
+          });
+        });
+
+        refreshIcons();
+      }
+
+      function renderSkills(skills) {
+        state.skills = skills || [];
+        const grid = document.getElementById('skills-grid');
+        if (!skills || skills.length === 0) {
+          grid.innerHTML = '<div class="col-span-full p-8 text-center rounded-xl border border-slate-200 bg-white text-slate-600">No skills listed yet.</div>';
+          return;
+        }
+
+        grid.innerHTML = skills.map((skill) => {
+          const icon = sanitizeIconName(skill.icon_name);
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 bg-white flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-lg bg-slate-100 text-blue-600 flex items-center justify-center shrink-0">
+                <i data-lucide="${icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="font-display text-sm font-semibold text-slate-900 truncate">${escapeHtml(skill.name)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(skill.category || 'Core Stack')}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      function renderSocialLinks(links) {
+        state.socialLinks = links || [];
+        const container = document.getElementById('contact-social-links');
+        const filtered = (links || []).filter((l) => {
+          const p = (l.platform || '').toLowerCase();
+          return p !== 'whatsapp' && p !== 'email' && safeUrl(l.url, false);
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<span class="text-xs text-slate-500">Direct contact available via WhatsApp and Email above.</span>';
+          return;
+        }
+
+        container.innerHTML = filtered.map((link) => {
+          const href = safeUrl(link.url, false);
+          const icon = sanitizeIconName(link.icon_name);
+          return `
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-blue-300 hover:text-blue-700 transition-colors">
+              <i data-lucide="${icon}" class="w-4 h-4"></i>
+              <span>${escapeHtml(link.label || link.platform)}</span>
+            </a>
+          `;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // =========================================================================
+      // 5. PROJECT DETAIL MODAL
+      // =========================================================================
+      function openProjectModal(project) {
+        const modal = document.getElementById('project-modal');
+        document.getElementById('modal-project-meta').textContent = `${project.status} · ${project.category}`;
+        document.getElementById('modal-project-title').textContent = project.title;
+        document.getElementById('modal-project-description').textContent = project.description;
+        document.getElementById('modal-project-tech').textContent = Array.isArray(project.technologies)
+          ? project.technologies.join(' / ')
+          : '';
+
+        const mediaBox = document.getElementById('modal-project-media');
+        const imgUrl = resolveMediaUrl(project.image_url, true);
+        if (imgUrl) {
+          mediaBox.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(project.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden w-full h-full">${renderProjectFallbackSvg(project.title)}</div>`;
+        } else {
+          mediaBox.innerHTML = renderProjectFallbackSvg(project.title);
+        }
+
+        const linksBox = document.getElementById('modal-project-links');
+        const demoUrl = safeUrl(project.live_demo_url, false);
+        const gitUrl = safeUrl(project.github_url, false);
+        let linksHtml = '';
+        if (demoUrl) {
+          linksHtml += `<a href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">Live Demo <i data-lucide="external-link" class="w-4 h-4"></i></a>`;
+        }
+        if (gitUrl) {
+          linksHtml += `<a href="${escapeHtml(gitUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-800 border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors">GitHub Repository <i data-lucide="github" class="w-4 h-4"></i></a>`;
+        }
+        if (!demoUrl && !gitUrl) {
+          linksHtml = `<span class="text-xs text-slate-500">Status: ${escapeHtml(project.status)}. Contact Ratan to request a live walkthrough.</span>`;
+        }
+        linksBox.innerHTML = linksHtml;
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        refreshIcons();
+      }
+
+      function closeProjectModal() {
+        document.getElementById('project-modal').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // =========================================================================
+      // 6. SUPABASE DATA HYDRATION + REALTIME & TAB-FOCUS SYNC
+      // =========================================================================
+      function showSupabaseBanner(message) {
+        const banner = document.getElementById('supabase-error-banner');
+        document.getElementById('supabase-error-text').textContent = message;
+        banner.classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function hideSupabaseBanner() {
+        document.getElementById('supabase-error-banner').classList.add('hidden');
+      }
+
+      function schedulePortfolioReload() {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          loadPortfolioFromSupabase({ silent: true });
+        }, 250);
+      }
+
+      function setupLiveSync() {
+        const client = getPublicSupabaseClient();
+        if (client && !realtimeChannel) {
+          realtimeChannel = client
+            .channel('websewa-portfolio-public-sync')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, schedulePortfolioReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, schedulePortfolioReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, schedulePortfolioReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'skills' }, schedulePortfolioReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'social_links' }, schedulePortfolioReload)
+            .subscribe((status) => {
+              realtimeSubscribed = status === 'SUBSCRIBED';
+            });
+        }
+
+        if ('BroadcastChannel' in window) {
+          try {
+            const bc = new BroadcastChannel('websewa_portfolio_sync');
+            bc.addEventListener('message', (event) => {
+              if (event?.data?.type === 'PORTFOLIO_UPDATED') {
+                schedulePortfolioReload();
+              }
+            });
+          } catch {
+            // Ignore BroadcastChannel restriction on opaque file:// origins
+          }
+        }
+
+        window.addEventListener('storage', (event) => {
+          if (event.key === 'websewa_portfolio_sync_ts') {
+            schedulePortfolioReload();
+          }
+        });
+
+        const refreshOnReturn = () => {
+          if (document.visibilityState === 'visible' && Date.now() - lastFetchAt > 1500) {
+            loadPortfolioFromSupabase({ silent: true });
+          }
+        };
+        document.addEventListener('visibilitychange', refreshOnReturn);
+        window.addEventListener('focus', refreshOnReturn);
+
+        // Fallback periodic refresh when tab is visible
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && !isFetchingLive) {
+            const intervalMs = realtimeSubscribed ? 45000 : 15000;
+            if (Date.now() - lastFetchAt >= intervalMs) {
+              loadPortfolioFromSupabase({ silent: true });
+            }
+          }
+        }, 15000);
+      }
+
+      async function loadPortfolioFromSupabase(options = {}) {
+        const { silent = false } = options;
+        if (isFetchingLive) return;
+        const client = getPublicSupabaseClient();
+        if (!client) {
+          if (!hasLoadedLiveOnce) {
+            showSupabaseBanner('Supabase client SDK failed to load. Showing built-in portfolio content.');
+            renderSocialLinks(INITIAL_SOCIAL_LINKS);
+            renderSettings(INITIAL_SETTINGS, INITIAL_SOCIAL_LINKS);
+            renderServices(INITIAL_SERVICES);
+            state.projects = INITIAL_PROJECTS;
+            renderProjectFilters();
+            renderProjects();
+            renderSkills(INITIAL_SKILLS);
+          }
+          return;
+        }
+
+        isFetchingLive = true;
+        try {
+          const [settingsRes, servicesRes, projectsRes, skillsRes, socialRes] = await Promise.all([
+            client.from('site_settings').select('*').eq('singleton_key', 'primary').maybeSingle(),
+            client.from('services').select('*').eq('is_published', true).order('display_order', { ascending: true }),
+            client.from('projects').select('*').eq('is_published', true).order('display_order', { ascending: true }),
+            client.from('skills').select('*').eq('is_public', true).order('display_order', { ascending: true }),
+            client.from('social_links').select('*').eq('is_public', true).order('display_order', { ascending: true })
+          ]);
+
+          const firstError = settingsRes.error || servicesRes.error || projectsRes.error || skillsRes.error || socialRes.error;
+          if (firstError) {
+            throw new Error(firstError.message || 'Database query error');
+          }
+
+          hasLoadedLiveOnce = true;
+          lastFetchAt = Date.now();
+          hideSupabaseBanner();
+
+          const liveSocialLinks = socialRes.data || [];
+          renderSocialLinks(liveSocialLinks);
+          renderSettings(settingsRes.data || INITIAL_SETTINGS, liveSocialLinks);
+          renderServices(servicesRes.data || []);
+          state.projects = projectsRes.data || [];
+          renderProjectFilters();
+          renderProjects();
+          renderSkills(skillsRes.data || []);
+        } catch (err) {
+          if (!silent || !hasLoadedLiveOnce) {
+            showSupabaseBanner(`Unable to load live data from Supabase (${err.message}). Showing available portfolio content.`);
+          }
+          if (!hasLoadedLiveOnce) {
+            renderSocialLinks(INITIAL_SOCIAL_LINKS);
+            renderSettings(INITIAL_SETTINGS, INITIAL_SOCIAL_LINKS);
+            renderServices(INITIAL_SERVICES);
+            state.projects = INITIAL_PROJECTS;
+            renderProjectFilters();
+            renderProjects();
+            renderSkills(INITIAL_SKILLS);
+          }
+        } finally {
+          isFetchingLive = false;
+        }
+      }
+
+      // =========================================================================
+      // 7. CONTACT FORM SUBMISSION
+      // =========================================================================
+      function showFormFeedback(type, message) {
+        const box = document.getElementById('contact-form-feedback');
+        box.classList.remove('hidden', 'bg-red-50', 'text-red-800', 'border', 'border-red-200', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+        if (type === 'error') {
+          box.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200');
+        } else {
+          box.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+        }
+        box.textContent = message;
+      }
+
+      async function handleContactSubmit(event) {
+        event.preventDefault();
+        if (state.isSubmitting) return;
+
+        const name = document.getElementById('sender-name').value.trim();
+        const email = document.getElementById('sender-email').value.trim();
+        const phone = document.getElementById('sender-phone').value.trim();
+        const projectType = document.getElementById('project-type').value.trim();
+        const subject = document.getElementById('subject').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+        if (name.length < 2) {
+          showFormFeedback('error', 'Please enter your name (at least 2 characters).');
+          return;
+        }
+        if (!emailRegex.test(email)) {
+          showFormFeedback('error', 'Please enter a valid email address.');
+          return;
+        }
+        if (subject.length < 2) {
+          showFormFeedback('error', 'Please enter a subject for your message.');
+          return;
+        }
+        if (message.length < 10) {
+          showFormFeedback('error', 'Please provide at least 10 characters describing your inquiry.');
+          return;
+        }
+
+        const client = getPublicSupabaseClient();
+        if (!client) {
+          showFormFeedback('error', 'Unable to connect to Supabase right now. Please refresh the page or reach out via WhatsApp or Email.');
+          return;
+        }
+
+        state.isSubmitting = true;
+        const submitBtn = document.getElementById('contact-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.querySelector('span').textContent = 'Sending...';
+
+        try {
+          const { error } = await client
+            .from('contact_messages')
+            .insert([
+              {
+                sender_name: name,
+                sender_email: email,
+                sender_phone: phone || null,
+                project_type: projectType || null,
+                subject,
+                message,
+                is_read: false
+              }
+            ]);
+
+          if (error) {
+            throw new Error(error.message);
+          }
+
+          document.getElementById('contact-form').reset();
+          showFormFeedback('success', 'Thank you! Your message has been saved securely and Ratan will respond soon.');
+        } catch (err) {
+          showFormFeedback('error', `Could not send message: ${err.message}. Please try again or contact via WhatsApp/Email.`);
+        } finally {
+          state.isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.querySelector('span').textContent = 'Send Message';
+        }
+      }
+
+      // =========================================================================
+      // 8. INITIALIZATION & EVENT LISTENERS
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('footer-year').textContent = String(new Date().getFullYear());
+
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden', !isHidden);
+          mobileBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+
+        document.getElementById('modal-close-btn').addEventListener('click', closeProjectModal);
+        document.getElementById('project-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'project-modal') closeProjectModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeProjectModal();
+        });
+
+        document.getElementById('retry-supabase-btn').addEventListener('click', () => loadPortfolioFromSupabase({ silent: false }));
+        document.getElementById('contact-form').addEventListener('submit', handleContactSubmit);
+
+        loadPortfolioFromSupabase({ silent: false }).then(() => {
+          setupLiveSync();
+        });
+        refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>

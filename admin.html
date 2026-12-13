@@ -1,0 +1,2419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Admin Dashboard | WebSewa Nepal</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      color: #0F172A;
+      background-color: #F8FAFC;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)]"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: OWNER AUTHENTICATION & SUPABASE CONNECTION SCREEN              -->
+  <!-- ===================================================================== -->
+  <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
+    <div class="w-full max-w-md space-y-5">
+      <div class="text-center space-y-1.5">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors mb-2">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Back to Public Portfolio</span>
+        </a>
+        <h1 class="font-display text-2xl font-bold text-white tracking-tight">WebSewa Nepal Admin</h1>
+        <p class="text-sm text-slate-400">Private owner portal for Ratan Bahadur Sunar</p>
+      </div>
+
+      <!-- Read-Only Supabase Connection Status Card (Zero key inputs) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-sm font-semibold text-white">
+            <i data-lucide="database" class="w-4 h-4 text-blue-400"></i>
+            <span>Supabase Connection</span>
+          </div>
+          <button id="recheck-connection-btn" type="button" class="text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors">
+            Check Status
+          </button>
+        </div>
+        <div id="auth-connection-status" class="text-xs text-slate-300 flex items-center gap-2">
+          <i data-lucide="loader" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          <span>Checking connection and required database tables...</span>
+        </div>
+        <div id="auth-table-checklist" class="hidden pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-mono-tabular"></div>
+      </div>
+
+      <!-- Login Form Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 space-y-5 shadow-xl">
+        <div>
+          <h2 class="font-display text-lg font-bold text-slate-900">Owner Sign In</h2>
+          <p class="text-xs text-slate-500 mt-1">Sign in with your Supabase Auth credentials. Owner access is verified strictly by your registered User UUID.</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1">Owner Email</label>
+            <input id="login-email" type="email" required autocomplete="email" placeholder="Enter your Supabase Auth email" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div id="auth-error-box" class="hidden rounded-lg p-3 text-xs bg-red-50 text-red-800 border border-red-200" role="alert"></div>
+          <div id="auth-uuid-box" class="hidden rounded-lg p-3.5 text-xs bg-slate-900 text-slate-200 border border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-amber-300">Authenticated User UUID</span>
+              <button id="copy-auth-sql-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-colors">
+                Copy Owner SQL
+              </button>
+            </div>
+            <p id="auth-detected-uuid" class="font-mono-tabular text-[11px] text-white bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800 break-all"></p>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              For security, registered accounts are never auto-authorized. If this is your owner account, run this SQL once in Supabase SQL Editor to authorize or transfer ownership to this UUID:
+            </p>
+            <pre id="auth-owner-sql" class="font-mono-tabular text-[11px] text-emerald-300 bg-slate-950 p-2.5 rounded border border-slate-800 overflow-x-auto whitespace-pre-wrap break-all"></pre>
+          </div>
+          <div id="auth-info-box" class="hidden rounded-lg p-3 text-xs bg-blue-50 text-blue-900 border border-blue-200" role="status"></div>
+
+          <button id="login-submit-btn" type="submit" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 disabled:opacity-60 rounded-lg transition-all">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <button id="forgot-password-btn" type="button" class="font-medium text-blue-600 hover:text-blue-700">
+            Send Password Reset Email
+          </button>
+          <span class="text-slate-400">Protected by Supabase RLS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PROTECTED ADMIN WORKSPACE                                     -->
+  <!-- ===================================================================== -->
+  <div id="dashboard-view" class="hidden min-h-screen flex bg-slate-50">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-slate-950/60 lg:hidden"></div>
+
+    <!-- Sidebar Navigation (256px) -->
+    <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-950 text-slate-300 flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <span class="font-display text-base font-bold text-white tracking-tight whitespace-nowrap">WebSewa Admin</span>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Admin Sections" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <button type="button" data-tab="overview" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Overview</span>
+        </button>
+        <button type="button" data-tab="projects" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="folder-kanban" class="w-4 h-4 shrink-0"></i>
+          <span>Projects</span>
+        </button>
+        <button type="button" data-tab="content" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+          <span>Website Content</span>
+        </button>
+        <button type="button" data-tab="services" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+          <span>Services</span>
+        </button>
+        <button type="button" data-tab="skills" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="cpu" class="w-4 h-4 shrink-0"></i>
+          <span>Skills</span>
+        </button>
+        <button type="button" data-tab="contact-social" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+          <span>Contact &amp; Social</span>
+        </button>
+        <button type="button" data-tab="messages" class="nav-tab w-full flex items-center justify-between px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <span class="flex items-center gap-3">
+            <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
+            <span>Messages</span>
+          </span>
+          <span id="sidebar-unread-count" class="font-mono-tabular text-xs font-semibold text-blue-400">0</span>
+        </button>
+        <button type="button" data-tab="media" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="images" class="w-4 h-4 shrink-0"></i>
+          <span>Media Library</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors text-left">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>General Settings</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 space-y-2 text-xs">
+        <p id="admin-owner-email" class="text-slate-400 truncate font-mono-tabular"></p>
+        <button id="logout-btn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar Contract -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="flex items-center gap-2 text-sm truncate">
+            <span class="text-slate-400 hidden sm:inline">Admin</span>
+            <span class="text-slate-300 hidden sm:inline">/</span>
+            <h2 id="topbar-title" class="font-display font-bold text-slate-900 truncate">Overview</h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="dashboard-connection-status" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>Supabase Connected</span>
+          </span>
+          <button id="refresh-all-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap">
+            <span>View Live Site</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- Global Data Error Banner -->
+      <div id="admin-data-error" class="hidden mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm flex items-center justify-between gap-3">
+        <span id="admin-data-error-text"></span>
+        <button id="admin-retry-btn" type="button" class="px-3 py-1.5 text-xs font-semibold bg-red-800 text-white rounded-md hover:bg-red-700 shrink-0">Retry</button>
+      </div>
+
+      <!-- Content Area -->
+      <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- TAB: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-5 bg-white border border-slate-200 rounded-xl">
+              <p class="text-xs font-medium text-slate-500">Total Projects</p>
+              <p id="stat-total-projects" class="font-display font-mono-tabular text-2xl font-bold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="p-5 bg-white border border-slate-200 rounded-xl">
+              <p class="text-xs font-medium text-slate-500">Published Projects</p>
+              <p id="stat-published-projects" class="font-display font-mono-tabular text-2xl font-bold text-blue-600 mt-1">0</p>
+            </div>
+            <div class="p-5 bg-white border border-slate-200 rounded-xl">
+              <p class="text-xs font-medium text-slate-500">Total Services</p>
+              <p id="stat-total-services" class="font-display font-mono-tabular text-2xl font-bold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="p-5 bg-white border border-slate-200 rounded-xl">
+              <p class="text-xs font-medium text-slate-500">Contact Messages</p>
+              <p id="stat-total-messages" class="font-display font-mono-tabular text-2xl font-bold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="p-5 bg-white border border-slate-200 rounded-xl">
+              <p class="text-xs font-medium text-slate-500">Unread Messages</p>
+              <p id="stat-unread-messages" class="font-display font-mono-tabular text-2xl font-bold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="p-5 bg-white border border-slate-200 rounded-xl">
+              <p class="text-xs font-medium text-slate-500">Website Status</p>
+              <p id="stat-site-status" class="font-display text-2xl font-bold text-emerald-700 mt-1">Live</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-display text-base font-semibold text-slate-900">Recent Contact Messages</h3>
+              <button type="button" onclick="window.__switchAdminTab('messages')" class="text-xs font-semibold text-blue-600 hover:underline">View All Messages</button>
+            </div>
+            <div id="overview-recent-messages" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- TAB: PROJECTS -->
+        <section id="tab-projects" class="tab-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="projects-search" type="search" placeholder="Search projects..." class="px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="projects-status-filter" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">All Visibility</option>
+                <option value="published">Published Only</option>
+                <option value="draft">Unpublished Only</option>
+              </select>
+            </div>
+            <button id="add-project-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Project</span>
+            </button>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th class="px-4 py-3">Order</th>
+                    <th class="px-4 py-3">Project</th>
+                    <th class="px-4 py-3">Category &amp; Status</th>
+                    <th class="px-4 py-3">Visibility</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: WEBSITE CONTENT -->
+        <section id="tab-content" class="tab-panel hidden">
+          <form id="content-form" class="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+            <div class="border-b border-slate-200 pb-4">
+              <h3 class="font-display text-lg font-bold text-slate-900">Website Copy &amp; Profile Content</h3>
+              <p class="text-xs text-slate-500 mt-1">Updates appear immediately on index.html.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Website Brand Name</label>
+                <input name="website_name" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Personal Name</label>
+                <input name="personal_name" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Profession Title</label>
+                <input name="profession" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Location</label>
+                <input name="location" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Availability Status</label>
+                <input name="availability_status" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Footer Tagline</label>
+                <input name="footer_tagline" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Hero Heading</label>
+              <input name="hero_heading" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Hero Description</label>
+              <textarea name="hero_description" rows="3" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">About Me Content (Separate paragraphs with a blank line)</label>
+              <textarea name="about_me" rows="5" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 space-y-3">
+              <label class="block text-sm font-medium text-slate-700">Profile Photo (Public Hero &amp; About Section)</label>
+              <div class="flex flex-col sm:flex-row gap-4 items-start">
+                <div class="w-24 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 flex items-center justify-center">
+                  <img id="content-profile-preview" src="" alt="Profile preview" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden" />
+                  <span id="content-profile-fallback" class="text-xs font-semibold text-slate-400">No Photo</span>
+                </div>
+                <div class="flex-1 w-full space-y-2.5">
+                  <input id="content-profile-url" name="profile_photo_url" type="text" placeholder="https://... or src/assets/images/..." class="w-full px-3.5 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer transition-colors">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      <span>Upload New Profile Photo</span>
+                      <input id="content-profile-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+                    </label>
+                    <select id="content-profile-picker" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 max-w-xs">
+                      <option value="">-- Select from portfolio-media --</option>
+                    </select>
+                  </div>
+                  <p id="content-profile-upload-status" class="hidden text-xs text-blue-700"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-4">
+              <span id="content-save-status" class="text-xs text-slate-500"></span>
+              <button id="content-save-btn" type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition-colors">
+                Save Website Content
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB: SERVICES -->
+        <section id="tab-services" class="tab-panel hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">Manage Services</h3>
+              <p class="text-xs text-slate-500">Add, reorder, or toggle visibility of portfolio services.</p>
+            </div>
+            <button id="add-service-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Service</span>
+            </button>
+          </div>
+          <div id="services-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- TAB: SKILLS -->
+        <section id="tab-skills" class="tab-panel hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">Manage Skills &amp; Technologies</h3>
+              <p class="text-xs text-slate-500">Clean technology badges without fabricated scores.</p>
+            </div>
+            <button id="add-skill-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Skill</span>
+            </button>
+          </div>
+          <div id="skills-admin-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB: CONTACT & SOCIAL -->
+        <section id="tab-contact-social" class="tab-panel hidden space-y-6">
+          <form id="contact-settings-form" class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+            <h3 class="font-display text-lg font-bold text-slate-900">Direct Contact Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">WhatsApp Number</label>
+                <input name="whatsapp_number" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Business Email</label>
+                <input name="business_email" type="email" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Public Contact Email</label>
+                <input name="contact_email" type="email" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">Save Contact Details</button>
+            </div>
+          </form>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg font-bold text-slate-900">Social Media Links</h3>
+              <button id="add-social-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Social Link</span>
+              </button>
+            </div>
+            <div id="social-admin-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- TAB: MESSAGES -->
+        <section id="tab-messages" class="tab-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="messages-search" type="search" placeholder="Search sender, email, subject..." class="px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <div class="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
+                <button type="button" data-msg-filter="all" class="msg-filter-btn px-3 py-1.5 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm">All</button>
+                <button type="button" data-msg-filter="unread" class="msg-filter-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600">Unread</button>
+                <button type="button" data-msg-filter="read" class="msg-filter-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600">Read</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="messages-admin-list" class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100"></div>
+        </section>
+
+        <!-- TAB: MEDIA LIBRARY -->
+        <section id="tab-media" class="tab-panel hidden space-y-5">
+          <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-slate-900">Portfolio Media Bucket (<code class="text-xs font-mono">portfolio-media</code>)</h3>
+                <p class="text-xs text-slate-500 mt-1">Allowed formats: JPG, PNG, WebP, GIF. Maximum size: 5 MB.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer transition-colors">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Upload Image</span>
+                <input id="media-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+              </label>
+            </div>
+            <div id="media-upload-progress" class="hidden text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg p-3">Uploading image to Supabase Storage...</div>
+          </div>
+
+          <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB: GENERAL SETTINGS -->
+        <section id="tab-settings" class="tab-panel hidden">
+          <form id="general-settings-form" class="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900">SEO, Section Visibility &amp; Maintenance Mode</h3>
+              <p class="text-xs text-slate-500 mt-1">Control search metadata and toggle public sections without editing code.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">SEO Page Title</label>
+                <input name="seo_title" type="text" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">SEO Meta Description</label>
+                <textarea name="seo_description" rows="2" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <h4 class="font-display text-sm font-semibold text-slate-900">Public Sections</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_about" class="rounded" /><span>About Section</span></label>
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_services" class="rounded" /><span>Services Section</span></label>
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_projects" class="rounded" /><span>Projects Section</span></label>
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_skills" class="rounded" /><span>Skills Section</span></label>
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_why_me" class="rounded" /><span>Why Work With Me</span></label>
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_process" class="rounded" /><span>Work Process</span></label>
+                <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" name="show_contact" class="rounded" /><span>Contact Section</span></label>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" name="maintenance_mode" class="w-4 h-4 rounded text-amber-600" />
+                <span class="font-display text-sm font-semibold text-slate-900">Enable Maintenance Mode on Public Site</span>
+              </label>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Maintenance Notice Message</label>
+                <textarea name="maintenance_message" rows="2" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                Save General Settings
+              </button>
+            </div>
+          </form>
+
+          <!-- Owner Authorization & Transfer Security Card -->
+          <div class="bg-white border border-slate-200 rounded-xl p-6 space-y-5 mt-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="font-display text-lg font-bold text-slate-900">Owner Authorization &amp; Account Transfer</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                  Admin access is bound strictly to your Supabase Auth User UUID (<code class="font-mono-tabular">auth.uid()</code>), never a hardcoded email.
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span>UUID-Locked RLS</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-slate-500">Authorized Owner UUID</span>
+                  <button id="copy-owner-uuid-btn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Copy UUID</button>
+                </div>
+                <p id="settings-owner-uuid" class="font-mono-tabular text-xs font-semibold text-slate-900 break-all">—</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span class="text-xs font-medium text-slate-500 block">Current Supabase Auth Email</span>
+                <p id="settings-owner-email" class="font-mono-tabular text-xs font-semibold text-slate-900 break-all">—</p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-600 leading-relaxed space-y-1">
+              <p><strong>Changing Email or Password:</strong> If you update your email address or password inside Supabase Authentication while keeping the same account UUID, admin sign-in and all RLS permissions continue working automatically.</p>
+              <p><strong>Transferring to a New Auth Account:</strong> Client-side edits to <code class="font-mono-tabular">public.admin_users</code> are blocked by RLS. If you create a brand-new Supabase Auth user with a different UUID, run this SQL in Supabase SQL Editor:</p>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-300">Owner Transfer SQL (Supabase SQL Editor)</span>
+                <button id="copy-transfer-sql-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-colors">
+                  Copy SQL
+                </button>
+              </div>
+              <pre id="settings-transfer-sql" class="font-mono-tabular text-[11px] text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all">INSERT INTO public.admin_users (user_id, role)
+VALUES ('PASTE-NEW-AUTH-USER-UUID-HERE', 'owner')
+ON CONFLICT (role) DO UPDATE
+SET user_id = EXCLUDED.user_id,
+    email = NULL,
+    updated_at = now();</pre>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- REUSABLE ADMIN MODAL (Projects / Services / Skills / Social / Message)-->
+  <!-- ===================================================================== -->
+  <div id="admin-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="admin-modal-title" class="font-display text-lg font-bold text-slate-900"></h3>
+        <button id="admin-modal-close" type="button" aria-label="Close modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="admin-modal-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN JAVASCRIPT CONTROLLER                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // Supabase Public Configuration (Publishable key only; security enforced via RLS)
+      const SUPABASE_URL = 'https://gxdfyickxhyktzpwmojf.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_2RyRQ5cQDHnYJSwAi2htog_7RtY5WoI';
+
+      let sb = null;
+      let currentUser = null;
+      let activeTab = 'overview';
+      let msgFilter = 'all';
+
+      const store = {
+        settings: null,
+        projects: [],
+        services: [],
+        skills: [],
+        messages: [],
+        socialLinks: [],
+        mediaFiles: []
+      };
+
+      // =======================================================================
+      // HELPERS: Security, URL validation, Escaping, Toasts
+      // =======================================================================
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url, allowRelative = false) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (!trimmed) return '';
+        if (allowRelative && /^src\/assets\/[a-zA-Z0-9_./-]+$/.test(trimmed)) return trimmed;
+        try {
+          const parsed = new URL(trimmed);
+          if (['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) return parsed.href;
+        } catch {
+          return '';
+        }
+        return '';
+      }
+
+      function slugify(str) {
+        return String(str || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-');
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '—';
+        try {
+          return new Date(iso).toLocaleString(undefined, {
+            year: 'numeric', month: 'short', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+        } catch {
+          return iso;
+        }
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const styles = type === 'error'
+          ? 'bg-red-900 text-white border-red-700'
+          : 'bg-slate-900 text-white border-slate-700';
+        toast.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm shadow-lg flex items-center justify-between gap-3 ${styles}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 4200);
+      }
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('admin-modal-title').textContent = title;
+        document.getElementById('admin-modal-body').innerHTML = bodyHtml;
+        document.getElementById('admin-modal').classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function closeModal() {
+        document.getElementById('admin-modal').classList.add('hidden');
+        document.getElementById('admin-modal-body').innerHTML = '';
+      }
+
+      // =======================================================================
+      // SUPABASE CLIENT INITIALIZATION & CONNECTION STATUS
+      // =======================================================================
+      function setConnectionStatusUI(status, message) {
+        const authStatusEl = document.getElementById('auth-connection-status');
+        const dashStatusEl = document.getElementById('dashboard-connection-status');
+
+        if (authStatusEl) {
+          if (status === 'connected') {
+            authStatusEl.className = 'text-xs text-emerald-300 flex items-center gap-2';
+            authStatusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+          } else if (status === 'error') {
+            authStatusEl.className = 'text-xs text-red-300 flex items-center gap-2';
+            authStatusEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-red-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+          } else {
+            authStatusEl.className = 'text-xs text-slate-300 flex items-center gap-2';
+            authStatusEl.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+          }
+        }
+
+        if (dashStatusEl) {
+          if (status === 'connected') {
+            dashStatusEl.className = 'hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700';
+            dashStatusEl.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Supabase Connected</span>';
+          } else if (status === 'error') {
+            dashStatusEl.className = 'hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-red-700';
+            dashStatusEl.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Connection Error</span>';
+          }
+        }
+
+        refreshIcons();
+      }
+
+      const STORAGE_BUCKET = 'portfolio-media';
+
+      function resolveMediaUrl(value, allowRelative = true) {
+        if (!value || typeof value !== 'string') return '';
+        const trimmed = value.trim();
+        if (!trimmed) return '';
+        const direct = safeUrl(trimmed, allowRelative);
+        if (direct) return direct;
+
+        if (!trimmed.includes('..') && !/^[a-zA-Z]+:/.test(trimmed)) {
+          const cleanPath = trimmed.replace(/^\/+/, '').replace(/^portfolio-media\/+/, '');
+          if (cleanPath && /^[a-zA-Z0-9_./-]+$/.test(cleanPath)) {
+            if (sb) {
+              const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(cleanPath);
+              if (data?.publicUrl) return safeUrl(data.publicUrl, false);
+            }
+            return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodeURI(cleanPath)}`;
+          }
+        }
+        return '';
+      }
+
+      function notifyPublicSync(source = 'admin') {
+        try {
+          if ('BroadcastChannel' in window) {
+            const bc = new BroadcastChannel('websewa_portfolio_sync');
+            bc.postMessage({ type: 'PORTFOLIO_UPDATED', source, at: Date.now() });
+            bc.close();
+          }
+        } catch {
+          // Ignore BroadcastChannel restriction on opaque file:// origins
+        }
+        try {
+          localStorage.setItem('websewa_portfolio_sync_ts', String(Date.now()));
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
+
+      async function uploadImageToPortfolioMedia(file) {
+        if (!sb) throw new Error('Supabase client is not initialized.');
+        if (!file) throw new Error('No file selected.');
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+          throw new Error('Invalid file type. Only JPG, PNG, WebP, or GIF allowed.');
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error('File too large. Maximum image size is 5 MB.');
+        }
+
+        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { data: uploadData, error: uploadError } = await sb.storage
+          .from(STORAGE_BUCKET)
+          .upload(safeName, file, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: file.type
+          });
+        if (uploadError) throw uploadError;
+
+        const filePath = uploadData?.path || safeName;
+        const { data: urlData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+        const publicUrl = safeUrl(urlData?.publicUrl || '', false);
+        if (!publicUrl) {
+          throw new Error('Image uploaded, but public URL could not be generated.');
+        }
+        return { path: filePath, publicUrl };
+      }
+
+      function initSupabaseClient() {
+        if (sb) return sb;
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          setConnectionStatusUI('error', 'Supabase SDK failed to load. Check internet connection.');
+          return null;
+        }
+        const { createClient } = window.supabase;
+        sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          global: {
+            fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' })
+          }
+        });
+        return sb;
+      }
+
+      const REQUIRED_PORTFOLIO_TABLES = [
+        { name: 'admin_users', publicReadable: false },
+        { name: 'site_settings', publicReadable: true },
+        { name: 'projects', publicReadable: true },
+        { name: 'services', publicReadable: true },
+        { name: 'skills', publicReadable: true },
+        { name: 'contact_messages', publicReadable: false },
+        { name: 'social_links', publicReadable: true }
+      ];
+
+      function renderTableChecklist(results) {
+        const listEl = document.getElementById('auth-table-checklist');
+        if (!listEl) return;
+        if (!results || results.length === 0) {
+          listEl.classList.add('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = results.map((item) => `
+          <div class="flex items-center justify-between gap-1 ${item.ok ? 'text-emerald-300' : 'text-amber-300'}">
+            <span class="truncate">${escapeHtml(item.table)}</span>
+            <span>${escapeHtml(item.label)}</span>
+          </div>
+        `).join('');
+      }
+
+      async function checkSupabaseConnection() {
+        setConnectionStatusUI('checking', 'Verifying Supabase connection and all 7 required tables...');
+        renderTableChecklist([]);
+        if (!initSupabaseClient()) return false;
+
+        try {
+          const authRes = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+            headers: { apikey: SUPABASE_PUBLISHABLE_KEY }
+          });
+          if (!authRes.ok) {
+            throw new Error(`Supabase Auth endpoint returned HTTP ${authRes.status}`);
+          }
+
+          const checks = await Promise.all(
+            REQUIRED_PORTFOLIO_TABLES.map(async (entry) => {
+              const { error } = await sb.from(entry.name).select('id').limit(1);
+              const isMissing = Boolean(
+                error && (error.code === 'PGRST205' || /schema cache|does not exist/i.test(error.message || ''))
+              );
+              const isPermDenied = Boolean(error && error.code === '42501');
+              // Private tables (admin_users, contact_messages) are expected to allow 42501 or empty [] for anon.
+              // Public tables MUST NOT return 42501!
+              const needsGrant = !isMissing && isPermDenied && entry.publicReadable;
+              const isFatal = Boolean(error && !isMissing && !isPermDenied);
+              const ok = !isMissing && !needsGrant && !isFatal;
+              const label = isMissing ? 'Missing' : (needsGrant ? 'No GRANT' : (isFatal ? 'Error' : 'OK'));
+              return { table: entry.name, ok, isMissing, needsGrant, label, error };
+            })
+          );
+
+          renderTableChecklist(checks);
+          const missingTables = checks.filter((c) => c.isMissing).map((c) => c.table);
+          const grantTables = checks.filter((c) => c.needsGrant).map((c) => c.table);
+          const fatalError = checks.find((c) => !c.ok && !c.isMissing && !c.needsGrant)?.error;
+
+          if (fatalError) {
+            throw new Error(fatalError.message || 'Database verification failed');
+          }
+
+          if (missingTables.length > 0) {
+            setConnectionStatusUI(
+              'error',
+              `Connected to Supabase, but missing table(s): ${missingTables.join(', ')}. Run supabase-schema.sql in Supabase SQL Editor.`
+            );
+            return false;
+          }
+
+          if (grantTables.length > 0) {
+            setConnectionStatusUI(
+              'error',
+              `Tables exist, but SQL GRANT permissions are missing on: ${grantTables.join(', ')}. Run the updated supabase-schema.sql in Supabase SQL Editor.`
+            );
+            return false;
+          }
+
+          setConnectionStatusUI(
+            'connected',
+            'Connected & Verified: All 7 required portfolio tables are active (gxdfyickxhyktzpwmojf.supabase.co).'
+          );
+          return true;
+        } catch (err) {
+          setConnectionStatusUI('error', `Connection check failed: ${err.message}`);
+          return false;
+        }
+      }
+
+      // =======================================================================
+      // OWNER AUTHENTICATION & AUTHORIZATION (UUID-BASED)
+      // =======================================================================
+      const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+      function buildOwnerUpsertSql(uuid) {
+        const cleanUuid = UUID_REGEX.test(String(uuid || '').trim())
+          ? String(uuid).trim()
+          : 'PASTE-YOUR-AUTH-USER-UUID-HERE';
+        return [
+          'INSERT INTO public.admin_users (user_id, role)',
+          `VALUES ('${cleanUuid}', 'owner')`,
+          'ON CONFLICT (role) DO UPDATE',
+          'SET user_id = EXCLUDED.user_id,',
+          '    email = NULL,',
+          '    updated_at = now();'
+        ].join('\n');
+      }
+
+      function syncOwnerProfileUI(user) {
+        const sidebarEmailEl = document.getElementById('admin-owner-email');
+        const settingsUuidEl = document.getElementById('settings-owner-uuid');
+        const settingsEmailEl = document.getElementById('settings-owner-email');
+        if (sidebarEmailEl) sidebarEmailEl.textContent = user ? (user.email || user.id || '') : '';
+        if (settingsUuidEl) settingsUuidEl.textContent = user && user.id ? user.id : '—';
+        if (settingsEmailEl) settingsEmailEl.textContent = user && user.email ? user.email : '—';
+      }
+
+      function setAuthMessages({ error = '', info = '', unauthorizedUser = null }) {
+        const errBox = document.getElementById('auth-error-box');
+        const infoBox = document.getElementById('auth-info-box');
+        const uuidBox = document.getElementById('auth-uuid-box');
+        const uuidEl = document.getElementById('auth-detected-uuid');
+        const sqlEl = document.getElementById('auth-owner-sql');
+
+        errBox.classList.toggle('hidden', !error);
+        errBox.textContent = error;
+        infoBox.classList.toggle('hidden', !info);
+        infoBox.textContent = info;
+
+        if (uuidBox && uuidEl && sqlEl) {
+          const validUuid = unauthorizedUser && UUID_REGEX.test(String(unauthorizedUser.id || '').trim())
+            ? String(unauthorizedUser.id).trim()
+            : '';
+          if (validUuid) {
+            uuidEl.textContent = validUuid;
+            sqlEl.textContent = buildOwnerUpsertSql(validUuid);
+            uuidBox.classList.remove('hidden');
+          } else {
+            uuidEl.textContent = '';
+            sqlEl.textContent = '';
+            uuidBox.classList.add('hidden');
+          }
+        }
+      }
+
+      async function verifyOwnerAuthorization(user) {
+        if (!sb || !user || !UUID_REGEX.test(String(user.id || '').trim())) return false;
+        const { data, error } = await sb
+          .from('admin_users')
+          .select('id, user_id, role')
+          .eq('user_id', user.id)
+          .eq('role', 'owner')
+          .maybeSingle();
+
+        if (error) {
+          throw new Error(`Authorization check failed: ${error.message}`);
+        }
+        return Boolean(data && data.user_id === user.id && data.role === 'owner');
+      }
+
+      async function checkSessionAndEnterDashboard() {
+        const isConnected = await checkSupabaseConnection();
+        if (!sb) {
+          showAuthView();
+          return;
+        }
+
+        sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT') {
+            currentUser = null;
+            syncOwnerProfileUI(null);
+            showAuthView();
+          } else if ((event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') && session?.user) {
+            if (currentUser && session.user.id === currentUser.id) {
+              currentUser = session.user;
+              syncOwnerProfileUI(currentUser);
+            }
+          } else if (event === 'PASSWORD_RECOVERY') {
+            setAuthMessages({ info: 'Password recovery session detected. Sign in or update your password in Supabase Auth.' });
+          }
+        });
+
+        try {
+          const { data: { session }, error } = await sb.auth.getSession();
+          if (error) throw error;
+          if (!session || !session.user) {
+            showAuthView();
+            return;
+          }
+
+          const isOwner = await verifyOwnerAuthorization(session.user);
+          if (!isOwner) {
+            const rejectedUser = session.user;
+            await sb.auth.signOut();
+            showAuthView();
+            setAuthMessages({
+              error: 'Access denied: Your authenticated User UUID is not listed as the owner in public.admin_users.',
+              unauthorizedUser: rejectedUser
+            });
+            return;
+          }
+
+          currentUser = session.user;
+          syncOwnerProfileUI(currentUser);
+          if (isConnected) {
+            setConnectionStatusUI('connected', 'Connected to gxdfyickxhyktzpwmojf.supabase.co');
+          }
+          showDashboardView();
+          await loadAllAdminData();
+        } catch (err) {
+          showAuthView();
+          setAuthMessages({ error: err.message || 'Session check failed.' });
+        }
+      }
+
+      function showAuthView() {
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('dashboard-view').classList.add('hidden');
+        refreshIcons();
+      }
+
+      function showDashboardView() {
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        switchTab(activeTab);
+        refreshIcons();
+      }
+
+      // =======================================================================
+      // LOAD ALL ADMIN DATA
+      // =======================================================================
+      async function loadAllAdminData() {
+        if (!sb) return;
+        const errorBanner = document.getElementById('admin-data-error');
+        errorBanner.classList.add('hidden');
+
+        try {
+          const [settingsRes, projectsRes, servicesRes, skillsRes, messagesRes, socialRes, mediaRes] = await Promise.all([
+            sb.from('site_settings').select('*').eq('singleton_key', 'primary').maybeSingle(),
+            sb.from('projects').select('*').order('display_order', { ascending: true }),
+            sb.from('services').select('*').order('display_order', { ascending: true }),
+            sb.from('skills').select('*').order('display_order', { ascending: true }),
+            sb.from('contact_messages').select('*').order('created_at', { ascending: false }),
+            sb.from('social_links').select('*').order('display_order', { ascending: true }),
+            sb.storage.from('portfolio-media').list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+          ]);
+
+          const err = settingsRes.error || projectsRes.error || servicesRes.error || skillsRes.error || messagesRes.error || socialRes.error;
+          if (err) {
+            if (/token|expired|unauthorized|401/i.test(err.message || '')) {
+              await sb.auth.signOut();
+              showAuthView();
+              setAuthMessages({ error: 'Your session expired. Please sign in again.' });
+              return;
+            }
+            throw new Error(err.message);
+          }
+
+          store.settings = settingsRes.data || {};
+          store.projects = projectsRes.data || [];
+          store.services = servicesRes.data || [];
+          store.skills = skillsRes.data || [];
+          store.messages = messagesRes.data || [];
+          store.socialLinks = socialRes.data || [];
+          store.mediaFiles = mediaRes.data || [];
+
+          setConnectionStatusUI('connected', 'Connected to gxdfyickxhyktzpwmojf.supabase.co');
+          renderAllTabs();
+        } catch (err) {
+          setConnectionStatusUI('error', `Database error: ${err.message}`);
+          document.getElementById('admin-data-error-text').textContent = `Database error: ${err.message}`;
+          errorBanner.classList.remove('hidden');
+        }
+      }
+
+      // =======================================================================
+      // TAB ROUTING & RENDERING
+      // =======================================================================
+      const TAB_TITLES = {
+        overview: 'Overview',
+        projects: 'Projects Management',
+        content: 'Website Content',
+        services: 'Services Management',
+        skills: 'Skills Management',
+        'contact-social': 'Contact & Social Links',
+        messages: 'Contact Messages',
+        media: 'Media Library',
+        settings: 'General Settings'
+      };
+
+      function switchTab(tabId) {
+        activeTab = tabId;
+        document.getElementById('topbar-title').textContent = TAB_TITLES[tabId] || 'Dashboard';
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+        });
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-tab') === tabId;
+          btn.classList.toggle('bg-blue-600', isCurrent);
+          btn.classList.toggle('text-white', isCurrent);
+          btn.classList.toggle('text-slate-300', !isCurrent);
+          btn.classList.toggle('hover:bg-slate-900', !isCurrent);
+        });
+
+        closeMobileSidebar();
+      }
+      window.__switchAdminTab = switchTab;
+
+      function renderAllTabs() {
+        renderOverview();
+        renderProjectsTable();
+        populateContentAndSettingsForms();
+        renderServicesList();
+        renderSkillsList();
+        renderSocialList();
+        renderMessagesList();
+        renderMediaGrid();
+        refreshIcons();
+      }
+
+      // 1. OVERVIEW
+      function renderOverview() {
+        const unreadCount = store.messages.filter((m) => !m.is_read).length;
+        const publishedProjects = store.projects.filter((p) => p.is_published).length;
+
+        document.getElementById('stat-total-projects').textContent = String(store.projects.length);
+        document.getElementById('stat-published-projects').textContent = String(publishedProjects);
+        document.getElementById('stat-total-services').textContent = String(store.services.length);
+        document.getElementById('stat-total-messages').textContent = String(store.messages.length);
+        document.getElementById('stat-unread-messages').textContent = String(unreadCount);
+        document.getElementById('sidebar-unread-count').textContent = String(unreadCount);
+
+        const isMaint = Boolean(store.settings?.maintenance_mode);
+        const statusEl = document.getElementById('stat-site-status');
+        statusEl.textContent = isMaint ? 'Maintenance' : 'Live';
+        statusEl.className = `font-display text-2xl font-bold mt-1 ${isMaint ? 'text-amber-600' : 'text-emerald-700'}`;
+
+        const recentBox = document.getElementById('overview-recent-messages');
+        const recent = store.messages.slice(0, 5);
+        if (recent.length === 0) {
+          recentBox.innerHTML = '<div class="p-6 text-sm text-slate-500 text-center">No contact messages received yet.</div>';
+          return;
+        }
+        recentBox.innerHTML = recent.map((m) => `
+          <div class="p-4 flex items-center justify-between gap-4 hover:bg-slate-50">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-medium text-sm text-slate-900 truncate">${escapeHtml(m.sender_name)}</span>
+                ${!m.is_read ? '<span class="text-xs font-semibold text-amber-700">Unread</span>' : '<span class="text-xs text-slate-400">Read</span>'}
+              </div>
+              <p class="text-xs text-slate-600 truncate mt-0.5">${escapeHtml(m.subject)}</p>
+            </div>
+            <span class="text-xs font-mono-tabular text-slate-400 shrink-0">${escapeHtml(formatDate(m.created_at))}</span>
+          </div>
+        `).join('');
+      }
+
+      // 2. PROJECTS
+      function renderProjectsTable() {
+        const search = (document.getElementById('projects-search').value || '').toLowerCase();
+        const visFilter = document.getElementById('projects-status-filter').value;
+
+        const filtered = store.projects.filter((p) => {
+          const matchesText = !search || p.title.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
+          const matchesVis = visFilter === 'all' || (visFilter === 'published' ? p.is_published : !p.is_published);
+          return matchesText && matchesVis;
+        });
+
+        const tbody = document.getElementById('projects-table-body');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No projects match your filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((p) => {
+          const thumbUrl = resolveMediaUrl(p.image_url, true);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-mono-tabular text-xs text-slate-500">${escapeHtml(p.display_order)}</td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-9 rounded-md overflow-hidden border border-slate-200 bg-slate-100 shrink-0 flex items-center justify-center">
+                    ${thumbUrl
+                      ? `<img src="${escapeHtml(thumbUrl)}" alt="" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-[10px] text-slate-400">N/A</span>`
+                      : `<span class="text-[10px] text-slate-400">None</span>`}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-slate-900 truncate">${escapeHtml(p.title)}</p>
+                    <p class="text-xs font-mono text-slate-400 truncate">${escapeHtml((p.technologies || []).join(', '))}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(p.category)} · ${escapeHtml(p.status)}</td>
+              <td class="px-4 py-3">
+                <button type="button" data-toggle-pub="${escapeHtml(p.id)}" class="text-xs font-semibold ${p.is_published ? 'text-emerald-700' : 'text-slate-500'} hover:underline">
+                  ${p.is_published ? 'Published' : 'Unpublished'}
+                </button>
+              </td>
+              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                <button type="button" data-edit-project="${escapeHtml(p.id)}" class="px-2.5 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded">Edit</button>
+                <button type="button" data-del-project="${escapeHtml(p.id)}" class="px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-toggle-pub]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const p = store.projects.find((item) => item.id === btn.dataset.togglePub);
+            if (!p) return;
+            const { data, error } = await sb
+              .from('projects')
+              .update({ is_published: !p.is_published })
+              .eq('id', p.id)
+              .select()
+              .single();
+            if (error || !data) return showToast(error?.message || 'Could not update project visibility.', 'error');
+            notifyPublicSync('project_visibility');
+            showToast(data.is_published ? 'Project published to public site.' : 'Project unpublished from public site.');
+            await loadAllAdminData();
+          });
+        });
+
+        tbody.querySelectorAll('[data-edit-project]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = store.projects.find((item) => item.id === btn.dataset.editProject);
+            if (p) openProjectEditor(p);
+          });
+        });
+
+        tbody.querySelectorAll('[data-del-project]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delProject;
+            const p = store.projects.find((item) => item.id === id);
+            if (!p || !confirm(`Delete "${p.title}"? This cannot be undone.`)) return;
+            const { error } = await sb.from('projects').delete().eq('id', id);
+            if (error) return showToast(error.message, 'error');
+            notifyPublicSync('project_delete');
+            showToast('Project deleted.');
+            await loadAllAdminData();
+          });
+        });
+      }
+
+      function openProjectEditor(project = null) {
+        const isEdit = Boolean(project);
+        const mediaFiles = (store.mediaFiles || []).filter((f) => f.name && !f.name.startsWith('.'));
+        const mediaOptions = mediaFiles.map((f) => {
+          const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(f.name);
+          const url = data?.publicUrl || '';
+          return `<option value="${escapeHtml(url)}">${escapeHtml(f.name)}</option>`;
+        }).join('');
+        const initialPreviewUrl = resolveMediaUrl(project?.image_url || '', true);
+
+        const html = `
+          <form id="project-editor-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Project Title *</label>
+                <input name="title" type="text" required minlength="2" maxlength="160" value="${escapeHtml(project?.title || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Slug *</label>
+                <input name="slug" type="text" required value="${escapeHtml(project?.slug || '')}" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Description * (min 10 characters)</label>
+              <textarea name="description" rows="3" required minlength="10" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">${escapeHtml(project?.description || '')}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Category *</label>
+                <input name="category" type="text" required placeholder="School & Education" value="${escapeHtml(project?.category || 'Websites')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Project Status *</label>
+                <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                  ${['Demo', 'Concept', 'Personal Project', 'In Progress', 'Live'].map((st) =>
+                    `<option value="${st}" ${project?.status === st ? 'selected' : ''}>${st}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Display Order</label>
+                <input name="display_order" type="number" value="${escapeHtml(project?.display_order ?? store.projects.length + 1)}" class="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Technologies (comma-separated)</label>
+              <input name="technologies" type="text" placeholder="HTML5, Tailwind CSS, JavaScript, Supabase" value="${escapeHtml((project?.technologies || []).join(', '))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Live Demo URL</label>
+                <input name="live_demo_url" type="url" placeholder="https://..." value="${escapeHtml(project?.live_demo_url || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">GitHub URL</label>
+                <input name="github_url" type="url" placeholder="https://github.com/..." value="${escapeHtml(project?.github_url || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <label class="block text-xs font-medium text-slate-700">Project Image</label>
+              <div class="flex items-start gap-3">
+                <div class="w-20 h-16 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
+                  <img id="proj-img-preview" src="${escapeHtml(initialPreviewUrl)}" alt="Project preview" referrerpolicy="no-referrer" class="w-full h-full object-cover ${initialPreviewUrl ? '' : 'hidden'}" />
+                  <span id="proj-img-fallback" class="text-[10px] text-slate-400 ${initialPreviewUrl ? 'hidden' : ''}">No Image</span>
+                </div>
+                <div class="flex-1 min-w-0 space-y-2">
+                  <input id="proj-img-url" name="image_url" type="text" value="${escapeHtml(project?.image_url || '')}" placeholder="https://... or src/assets/images/..." class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer transition-colors">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      <span>Upload Image</span>
+                      <input id="proj-img-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+                    </label>
+                    ${mediaOptions ? `
+                      <select id="proj-media-picker" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white max-w-[220px]">
+                        <option value="">-- Select uploaded image --</option>
+                        ${mediaOptions}
+                      </select>
+                    ` : ''}
+                  </div>
+                  <p id="proj-upload-status" class="hidden text-xs text-blue-700"></p>
+                </div>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input name="is_published" type="checkbox" ${project ? (project.is_published ? 'checked' : '') : 'checked'} class="rounded" />
+              <span>Published on public portfolio</span>
+            </label>
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
+              <button type="button" id="cancel-project-modal" class="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg">Cancel</button>
+              <button id="save-project-btn" type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg">${isEdit ? 'Save Changes' : 'Create Project'}</button>
+            </div>
+          </form>
+        `;
+
+        openModal(isEdit ? 'Edit Project' : 'Add New Project', html);
+
+        const form = document.getElementById('project-editor-form');
+        const titleInput = form.querySelector('[name="title"]');
+        const slugInput = form.querySelector('[name="slug"]');
+        if (!isEdit) {
+          titleInput.addEventListener('input', () => {
+            slugInput.value = slugify(titleInput.value);
+          });
+        }
+
+        const projImgInput = document.getElementById('proj-img-url');
+        const projPreview = document.getElementById('proj-img-preview');
+        const projFallback = document.getElementById('proj-img-fallback');
+        const updateProjPreview = (rawVal) => {
+          const resolved = resolveMediaUrl(rawVal, true);
+          if (resolved) {
+            projPreview.src = resolved;
+            projPreview.classList.remove('hidden');
+            projFallback.classList.add('hidden');
+          } else {
+            projPreview.removeAttribute('src');
+            projPreview.classList.add('hidden');
+            projFallback.classList.remove('hidden');
+          }
+        };
+        projPreview.addEventListener('error', () => {
+          projPreview.classList.add('hidden');
+          projFallback.classList.remove('hidden');
+        });
+        projImgInput.addEventListener('input', () => updateProjPreview(projImgInput.value));
+
+        const picker = document.getElementById('proj-media-picker');
+        if (picker) {
+          picker.addEventListener('change', () => {
+            if (picker.value) {
+              projImgInput.value = picker.value;
+              updateProjPreview(picker.value);
+            }
+          });
+        }
+
+        const projUpload = document.getElementById('proj-img-upload');
+        const projUploadStatus = document.getElementById('proj-upload-status');
+        if (projUpload) {
+          projUpload.addEventListener('change', async (ev) => {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            projUploadStatus.textContent = 'Uploading image to portfolio-media...';
+            projUploadStatus.className = 'text-xs text-blue-700';
+            projUploadStatus.classList.remove('hidden');
+            try {
+              const { publicUrl } = await uploadImageToPortfolioMedia(file);
+              projImgInput.value = publicUrl;
+              updateProjPreview(publicUrl);
+              projUploadStatus.textContent = 'Uploaded! Click Save Changes / Create Project to store on this project.';
+              projUploadStatus.className = 'text-xs text-emerald-700 font-medium';
+              showToast('Project image uploaded to portfolio-media.');
+            } catch (err) {
+              projUploadStatus.textContent = `Upload failed: ${err.message}`;
+              projUploadStatus.className = 'text-xs text-red-700';
+              showToast(`Upload failed: ${err.message}`, 'error');
+            } finally {
+              ev.target.value = '';
+            }
+          });
+        }
+
+        document.getElementById('cancel-project-modal').addEventListener('click', closeModal);
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const saveBtn = document.getElementById('save-project-btn');
+          const fd = new FormData(form);
+          const rawImg = String(fd.get('image_url') || '').trim();
+          const resolvedImg = rawImg ? (resolveMediaUrl(rawImg, true) || rawImg) : null;
+          const liveDemoRaw = String(fd.get('live_demo_url') || '').trim();
+          const githubRaw = String(fd.get('github_url') || '').trim();
+
+          if (liveDemoRaw && !/^https?:\/\//i.test(liveDemoRaw)) {
+            return showToast('Live Demo URL must start with https:// or http://', 'error');
+          }
+          if (githubRaw && !/^https?:\/\//i.test(githubRaw)) {
+            return showToast('GitHub URL must start with https:// or http://', 'error');
+          }
+
+          const payload = {
+            title: String(fd.get('title') || '').trim(),
+            slug: slugify(fd.get('slug') || fd.get('title')),
+            description: String(fd.get('description') || '').trim(),
+            category: String(fd.get('category') || '').trim(),
+            status: String(fd.get('status') || 'Demo'),
+            display_order: Number(fd.get('display_order') || 0),
+            technologies: String(fd.get('technologies') || '').split(',').map((s) => s.trim()).filter(Boolean),
+            live_demo_url: liveDemoRaw || null,
+            github_url: githubRaw || null,
+            image_url: resolvedImg,
+            is_published: form.querySelector('[name="is_published"]').checked
+          };
+
+          saveBtn.disabled = true;
+          const origLabel = saveBtn.textContent;
+          saveBtn.textContent = 'Saving...';
+
+          try {
+            const res = isEdit
+              ? await sb.from('projects').update(payload).eq('id', project.id).select().single()
+              : await sb.from('projects').insert([payload]).select().single();
+
+            if (res.error || !res.data) {
+              throw new Error(res.error?.message || 'Project save was not confirmed by Supabase.');
+            }
+            notifyPublicSync('project_save');
+            showToast(isEdit ? 'Project saved & synced.' : 'Project created & synced.');
+            closeModal();
+            await loadAllAdminData();
+          } catch (err) {
+            showToast(err.message, 'error');
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = origLabel;
+          }
+        });
+      }
+
+      // 3 & 9. CONTENT, CONTACT SETTINGS & GENERAL SETTINGS FORMS
+      function updateContentProfilePreview(rawUrl) {
+        const preview = document.getElementById('content-profile-preview');
+        const fallback = document.getElementById('content-profile-fallback');
+        if (!preview || !fallback) return;
+        const resolved = resolveMediaUrl(rawUrl, true);
+        if (resolved) {
+          preview.src = resolved;
+          preview.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        } else {
+          preview.removeAttribute('src');
+          preview.classList.add('hidden');
+          fallback.classList.remove('hidden');
+        }
+      }
+
+      function populateContentAndSettingsForms() {
+        const s = store.settings || {};
+        const contentForm = document.getElementById('content-form');
+        ['website_name', 'personal_name', 'profession', 'location', 'availability_status', 'footer_tagline', 'hero_heading', 'hero_description', 'about_me', 'profile_photo_url'].forEach((k) => {
+          if (contentForm.elements[k]) contentForm.elements[k].value = s[k] || '';
+        });
+
+        updateContentProfilePreview(s.profile_photo_url || '');
+
+        const picker = document.getElementById('content-profile-picker');
+        if (picker) {
+          const mediaFiles = (store.mediaFiles || []).filter((f) => f.name && !f.name.startsWith('.'));
+          picker.innerHTML = '<option value="">-- Select from portfolio-media --</option>' + mediaFiles.map((f) => {
+            const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(f.name);
+            const url = data?.publicUrl || '';
+            return `<option value="${escapeHtml(url)}">${escapeHtml(f.name)}</option>`;
+          }).join('');
+        }
+
+        const contactForm = document.getElementById('contact-settings-form');
+        ['whatsapp_number', 'business_email', 'contact_email'].forEach((k) => {
+          if (contactForm.elements[k]) contactForm.elements[k].value = s[k] || '';
+        });
+
+        const generalForm = document.getElementById('general-settings-form');
+        generalForm.elements.seo_title.value = s.seo_title || '';
+        generalForm.elements.seo_description.value = s.seo_description || '';
+        generalForm.elements.maintenance_message.value = s.maintenance_message || '';
+        ['show_about', 'show_services', 'show_projects', 'show_skills', 'show_why_me', 'show_process', 'show_contact', 'maintenance_mode'].forEach((k) => {
+          if (generalForm.elements[k]) generalForm.elements[k].checked = Boolean(s[k]);
+        });
+      }
+
+      async function saveSiteSettingsPartial(updates, successMessage) {
+        if (!sb) return false;
+        const cleanUpdates = { ...updates };
+        if (Object.prototype.hasOwnProperty.call(cleanUpdates, 'profile_photo_url') && cleanUpdates.profile_photo_url) {
+          cleanUpdates.profile_photo_url = resolveMediaUrl(cleanUpdates.profile_photo_url, true) || cleanUpdates.profile_photo_url;
+        }
+
+        let res = await sb
+          .from('site_settings')
+          .update(cleanUpdates)
+          .eq('singleton_key', 'primary')
+          .select()
+          .maybeSingle();
+
+        if (!res.error && !res.data) {
+          res = await sb
+            .from('site_settings')
+            .insert([{ singleton_key: 'primary', ...cleanUpdates }])
+            .select()
+            .single();
+        }
+
+        if (res.error || !res.data) {
+          showToast(res.error?.message || 'Save failed: database did not confirm update.', 'error');
+          return false;
+        }
+
+        store.settings = res.data;
+        notifyPublicSync('site_settings');
+        showToast(successMessage);
+        await loadAllAdminData();
+        return true;
+      }
+
+      // 4. SERVICES
+      function renderServicesList() {
+        const box = document.getElementById('services-admin-list');
+        if (store.services.length === 0) {
+          box.innerHTML = '<div class="col-span-full p-8 text-center bg-white border border-slate-200 rounded-xl text-sm text-slate-500">No services configured.</div>';
+          return;
+        }
+        box.innerHTML = store.services.map((srv) => `
+          <div class="p-5 bg-white border border-slate-200 rounded-xl flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+                <span class="font-mono-tabular">Order: ${escapeHtml(srv.display_order)} · Icon: ${escapeHtml(srv.icon_name)}</span>
+                <span class="${srv.is_published ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">${srv.is_published ? 'Published' : 'Hidden'}</span>
+              </div>
+              <h4 class="font-display text-base font-bold text-slate-900">${escapeHtml(srv.title)}</h4>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(srv.description)}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3 text-xs">
+              <button type="button" data-edit-srv="${escapeHtml(srv.id)}" class="font-semibold text-blue-600 hover:underline">Edit</button>
+              <button type="button" data-del-srv="${escapeHtml(srv.id)}" class="font-semibold text-red-600 hover:underline">Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-edit-srv]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const srv = store.services.find((s) => s.id === btn.dataset.editSrv);
+            if (srv) openServiceEditor(srv);
+          });
+        });
+
+        box.querySelectorAll('[data-del-srv]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const srv = store.services.find((s) => s.id === btn.dataset.delSrv);
+            if (!srv || !confirm(`Delete service "${srv.title}"?`)) return;
+            const { error } = await sb.from('services').delete().eq('id', srv.id);
+            if (error) return showToast(error.message, 'error');
+            notifyPublicSync('service_delete');
+            showToast('Service deleted.');
+            await loadAllAdminData();
+          });
+        });
+      }
+
+      function openServiceEditor(srv = null) {
+        const isEdit = Boolean(srv);
+        openModal(isEdit ? 'Edit Service' : 'Add Service', `
+          <form id="service-editor-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Service Title *</label>
+              <input name="title" type="text" required value="${escapeHtml(srv?.title || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Description *</label>
+              <textarea name="description" rows="3" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">${escapeHtml(srv?.description || '')}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Lucide Icon Name (e.g. code-2, globe, database, smartphone)</label>
+                <input name="icon_name" type="text" required value="${escapeHtml(srv?.icon_name || 'code-2')}" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Display Order</label>
+                <input name="display_order" type="number" value="${escapeHtml(srv?.display_order ?? store.services.length + 1)}" class="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input name="is_published" type="checkbox" ${srv ? (srv.is_published ? 'checked' : '') : 'checked'} class="rounded" />
+              <span>Published on public website</span>
+            </label>
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
+              <button type="button" onclick="document.getElementById('admin-modal-close').click()" class="px-4 py-2 text-sm border border-slate-300 rounded-lg">Cancel</button>
+              <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg">${isEdit ? 'Save Service' : 'Create Service'}</button>
+            </div>
+          </form>
+        `);
+
+        const form = document.getElementById('service-editor-form');
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const payload = {
+            title: String(fd.get('title') || '').trim(),
+            description: String(fd.get('description') || '').trim(),
+            icon_name: String(fd.get('icon_name') || 'code-2').trim(),
+            display_order: Number(fd.get('display_order') || 0),
+            is_published: form.querySelector('[name="is_published"]').checked
+          };
+          const res = isEdit
+            ? await sb.from('services').update(payload).eq('id', srv.id).select().single()
+            : await sb.from('services').insert([payload]).select().single();
+          if (res.error || !res.data) return showToast(res.error?.message || 'Service save failed.', 'error');
+          notifyPublicSync('service_save');
+          showToast(isEdit ? 'Service updated & synced.' : 'Service added & synced.');
+          closeModal();
+          await loadAllAdminData();
+        });
+      }
+
+      // 5. SKILLS
+      function renderSkillsList() {
+        const box = document.getElementById('skills-admin-list');
+        if (store.skills.length === 0) {
+          box.innerHTML = '<div class="col-span-full p-8 text-center bg-white border border-slate-200 rounded-xl text-sm text-slate-500">No skills added yet.</div>';
+          return;
+        }
+        box.innerHTML = store.skills.map((sk) => `
+          <div class="p-4 bg-white border border-slate-200 rounded-xl flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-display text-sm font-bold text-slate-900 truncate">${escapeHtml(sk.name)}</p>
+              <p class="text-xs text-slate-500 font-mono-tabular">${escapeHtml(sk.category)} · #${escapeHtml(sk.display_order)} · ${sk.is_public ? 'Public' : 'Hidden'}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 text-xs">
+              <button type="button" data-edit-skill="${escapeHtml(sk.id)}" class="text-blue-600 font-semibold hover:underline">Edit</button>
+              <button type="button" data-del-skill="${escapeHtml(sk.id)}" class="text-red-600 font-semibold hover:underline">Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-edit-skill]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sk = store.skills.find((item) => item.id === btn.dataset.editSkill);
+            if (sk) openSkillEditor(sk);
+          });
+        });
+
+        box.querySelectorAll('[data-del-skill]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const sk = store.skills.find((item) => item.id === btn.dataset.delSkill);
+            if (!sk || !confirm(`Delete skill "${sk.name}"?`)) return;
+            const { error } = await sb.from('skills').delete().eq('id', sk.id);
+            if (error) return showToast(error.message, 'error');
+            notifyPublicSync('skill_delete');
+            showToast('Skill deleted.');
+            await loadAllAdminData();
+          });
+        });
+      }
+
+      function openSkillEditor(skill = null) {
+        const isEdit = Boolean(skill);
+        openModal(isEdit ? 'Edit Skill' : 'Add Skill', `
+          <form id="skill-editor-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Technology Name *</label>
+                <input name="name" type="text" required value="${escapeHtml(skill?.name || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Category</label>
+                <input name="category" type="text" value="${escapeHtml(skill?.category || 'Core Technology')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Lucide Icon Name</label>
+                <input name="icon_name" type="text" value="${escapeHtml(skill?.icon_name || 'cpu')}" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Display Order</label>
+                <input name="display_order" type="number" value="${escapeHtml(skill?.display_order ?? store.skills.length + 1)}" class="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input name="is_public" type="checkbox" ${skill ? (skill.is_public ? 'checked' : '') : 'checked'} class="rounded" />
+              <span>Visible on public portfolio</span>
+            </label>
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
+              <button type="button" onclick="document.getElementById('admin-modal-close').click()" class="px-4 py-2 text-sm border border-slate-300 rounded-lg">Cancel</button>
+              <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg">${isEdit ? 'Save Skill' : 'Add Skill'}</button>
+            </div>
+          </form>
+        `);
+
+        const form = document.getElementById('skill-editor-form');
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const payload = {
+            name: String(fd.get('name') || '').trim(),
+            category: String(fd.get('category') || 'Core Technology').trim(),
+            icon_name: String(fd.get('icon_name') || 'cpu').trim(),
+            display_order: Number(fd.get('display_order') || 0),
+            is_public: form.querySelector('[name="is_public"]').checked
+          };
+          const res = isEdit
+            ? await sb.from('skills').update(payload).eq('id', skill.id).select().single()
+            : await sb.from('skills').insert([payload]).select().single();
+          if (res.error || !res.data) return showToast(res.error?.message || 'Skill save failed.', 'error');
+          notifyPublicSync('skill_save');
+          showToast(isEdit ? 'Skill updated & synced.' : 'Skill added & synced.');
+          closeModal();
+          await loadAllAdminData();
+        });
+      }
+
+      // 6. SOCIAL LINKS
+      function renderSocialList() {
+        const box = document.getElementById('social-admin-list');
+        if (store.socialLinks.length === 0) {
+          box.innerHTML = '<div class="py-6 text-center text-sm text-slate-500">No social links configured.</div>';
+          return;
+        }
+        box.innerHTML = store.socialLinks.map((link) => `
+          <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-900">${escapeHtml(link.platform)} <span class="text-xs font-normal text-slate-500">(${link.is_public ? 'Public' : 'Hidden'})</span></p>
+              <p class="text-xs font-mono text-slate-500 truncate">${escapeHtml(link.url)}</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs shrink-0">
+              <button type="button" data-edit-social="${escapeHtml(link.id)}" class="font-semibold text-blue-600 hover:underline">Edit</button>
+              <button type="button" data-del-social="${escapeHtml(link.id)}" class="font-semibold text-red-600 hover:underline">Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-edit-social]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const link = store.socialLinks.find((l) => l.id === btn.dataset.editSocial);
+            if (link) openSocialEditor(link);
+          });
+        });
+
+        box.querySelectorAll('[data-del-social]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const link = store.socialLinks.find((l) => l.id === btn.dataset.delSocial);
+            if (!link || !confirm(`Delete "${link.platform}" link?`)) return;
+            const { error } = await sb.from('social_links').delete().eq('id', link.id);
+            if (error) return showToast(error.message, 'error');
+            notifyPublicSync('social_delete');
+            showToast('Social link deleted.');
+            await loadAllAdminData();
+          });
+        });
+      }
+
+      function openSocialEditor(link = null) {
+        const isEdit = Boolean(link);
+        openModal(isEdit ? 'Edit Social Link' : 'Add Social Link', `
+          <form id="social-editor-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Platform *</label>
+                <input name="platform" type="text" required placeholder="Facebook, GitHub, LinkedIn" value="${escapeHtml(link?.platform || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Display Label *</label>
+                <input name="label" type="text" required value="${escapeHtml(link?.label || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">URL (https://, mailto:, tel:) *</label>
+              <input name="url" type="text" required placeholder="https://github.com/..." value="${escapeHtml(link?.url || '')}" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Lucide Icon Name</label>
+                <input name="icon_name" type="text" value="${escapeHtml(link?.icon_name || 'link')}" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Display Order</label>
+                <input name="display_order" type="number" value="${escapeHtml(link?.display_order ?? store.socialLinks.length + 1)}" class="w-full px-3 py-2 text-sm font-mono-tabular border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input name="is_public" type="checkbox" ${link ? (link.is_public ? 'checked' : '') : 'checked'} class="rounded" />
+              <span>Visible on public website</span>
+            </label>
+            <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
+              <button type="button" onclick="document.getElementById('admin-modal-close').click()" class="px-4 py-2 text-sm border border-slate-300 rounded-lg">Cancel</button>
+              <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg">${isEdit ? 'Save Link' : 'Add Link'}</button>
+            </div>
+          </form>
+        `);
+
+        const form = document.getElementById('social-editor-form');
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const urlVal = safeUrl(String(fd.get('url') || ''), false);
+          if (!urlVal) return showToast('Enter a valid URL starting with https://, http://, mailto:, or tel:.', 'error');
+
+          const platformName = String(fd.get('platform') || '').trim();
+          const payload = {
+            platform: platformName,
+            label: String(fd.get('label') || '').trim(),
+            url: urlVal,
+            icon_name: String(fd.get('icon_name') || 'link').trim(),
+            display_order: Number(fd.get('display_order') || 0),
+            is_public: form.querySelector('[name="is_public"]').checked
+          };
+          const res = isEdit
+            ? await sb.from('social_links').update(payload).eq('id', link.id).select().single()
+            : await sb.from('social_links').insert([payload]).select().single();
+          if (res.error || !res.data) return showToast(res.error?.message || 'Social link save failed.', 'error');
+
+          // Keep site_settings WhatsApp / Email aligned when editing matching social link
+          const lowerPlatform = platformName.toLowerCase();
+          if (lowerPlatform === 'whatsapp') {
+            const digits = urlVal.replace(/[^0-9]/g, '');
+            if (digits) {
+              await sb.from('site_settings').update({ whatsapp_number: `+${digits}` }).eq('singleton_key', 'primary');
+            }
+          } else if (lowerPlatform === 'email' && urlVal.startsWith('mailto:')) {
+            const mail = decodeURIComponent(urlVal.slice(7).split('?')[0]).trim();
+            if (mail) {
+              await sb.from('site_settings').update({ contact_email: mail }).eq('singleton_key', 'primary');
+            }
+          }
+
+          notifyPublicSync('social_save');
+          showToast(isEdit ? 'Social link updated & synced.' : 'Social link added & synced.');
+          closeModal();
+          await loadAllAdminData();
+        });
+      }
+
+      // 7. MESSAGES
+      function renderMessagesList() {
+        const search = (document.getElementById('messages-search').value || '').toLowerCase();
+        const filtered = store.messages.filter((m) => {
+          const matchesFilter = msgFilter === 'all' || (msgFilter === 'unread' ? !m.is_read : m.is_read);
+          const matchesText = !search
+            || m.sender_name.toLowerCase().includes(search)
+            || m.sender_email.toLowerCase().includes(search)
+            || m.subject.toLowerCase().includes(search)
+            || m.message.toLowerCase().includes(search);
+          return matchesFilter && matchesText;
+        });
+
+        const box = document.getElementById('messages-admin-list');
+        if (filtered.length === 0) {
+          box.innerHTML = '<div class="p-8 text-center text-sm text-slate-500">No messages match your filter.</div>';
+          return;
+        }
+
+        box.innerHTML = filtered.map((m) => `
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(m.sender_name)}</span>
+                <span class="text-slate-500">${escapeHtml(m.sender_email)}</span>
+                ${!m.is_read ? '<span class="font-semibold text-amber-700">· Unread</span>' : '<span class="text-slate-400">· Read</span>'}
+              </div>
+              <p class="text-sm font-medium text-slate-800">${escapeHtml(m.subject)}</p>
+              <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(m.message)}</p>
+              <p class="text-xs font-mono-tabular text-slate-400">${escapeHtml(formatDate(m.created_at))}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 text-xs">
+              <button type="button" data-view-msg="${escapeHtml(m.id)}" class="px-3 py-1.5 font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg">Open</button>
+              <button type="button" data-toggle-msg="${escapeHtml(m.id)}" class="px-3 py-1.5 font-medium text-slate-700 border border-slate-200 hover:bg-white rounded-lg">
+                ${m.is_read ? 'Mark Unread' : 'Mark Read'}
+              </button>
+              <button type="button" data-del-msg="${escapeHtml(m.id)}" class="px-3 py-1.5 font-medium text-red-600 hover:bg-red-50 rounded-lg">Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-view-msg]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const msg = store.messages.find((item) => item.id === btn.dataset.viewMsg);
+            if (!msg) return;
+            if (!msg.is_read) {
+              await sb.from('contact_messages').update({ is_read: true }).eq('id', msg.id);
+              msg.is_read = true;
+              renderOverview();
+              renderMessagesList();
+            }
+            openModal('Message Details', `
+              <div class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4 border-b border-slate-200">
+                  <div><p class="text-xs text-slate-500">Sender</p><p class="font-semibold">${escapeHtml(msg.sender_name)}</p></div>
+                  <div><p class="text-xs text-slate-500">Email</p><p class="font-mono text-xs">${escapeHtml(msg.sender_email)}</p></div>
+                  <div><p class="text-xs text-slate-500">Phone</p><p>${escapeHtml(msg.sender_phone || 'Not provided')}</p></div>
+                  <div><p class="text-xs text-slate-500">Inquiry Type</p><p>${escapeHtml(msg.project_type || 'General')}</p></div>
+                  <div class="sm:col-span-2"><p class="text-xs text-slate-500">Received</p><p class="font-mono-tabular text-xs">${escapeHtml(formatDate(msg.created_at))}</p></div>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 mb-1">Subject</p>
+                  <p class="font-semibold text-slate-900">${escapeHtml(msg.subject)}</p>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500 mb-1">Message</p>
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 whitespace-pre-wrap text-slate-700 leading-relaxed">${escapeHtml(msg.message)}</div>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                  <a href="mailto:${encodeURIComponent(msg.sender_email)}?subject=${encodeURIComponent('Re: ' + msg.subject)}" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">Reply via Email</a>
+                </div>
+              </div>
+            `);
+          });
+        });
+
+        box.querySelectorAll('[data-toggle-msg]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const msg = store.messages.find((item) => item.id === btn.dataset.toggleMsg);
+            if (!msg) return;
+            const { error } = await sb.from('contact_messages').update({ is_read: !msg.is_read }).eq('id', msg.id);
+            if (error) return showToast(error.message, 'error');
+            await loadAllAdminData();
+          });
+        });
+
+        box.querySelectorAll('[data-del-msg]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Delete this contact message permanently?')) return;
+            const { error } = await sb.from('contact_messages').delete().eq('id', btn.dataset.delMsg);
+            if (error) return showToast(error.message, 'error');
+            showToast('Message deleted.');
+            await loadAllAdminData();
+          });
+        });
+      }
+
+      // 8. MEDIA LIBRARY
+      function renderMediaGrid() {
+        const grid = document.getElementById('media-grid');
+        const files = (store.mediaFiles || []).filter((f) => f.name && !f.name.startsWith('.'));
+        if (files.length === 0) {
+          grid.innerHTML = '<div class="col-span-full p-8 text-center bg-white border border-slate-200 rounded-xl text-sm text-slate-500">No images uploaded to portfolio-media yet.</div>';
+          return;
+        }
+
+        const currentProfileUrl = resolveMediaUrl(store.settings?.profile_photo_url || '', true);
+
+        grid.innerHTML = files.map((file) => {
+          const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(file.name);
+          const url = safeUrl(data?.publicUrl || '', false);
+          const isActiveProfile = Boolean(url && currentProfileUrl && currentProfileUrl === url);
+          return `
+            <div class="bg-white border ${isActiveProfile ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200'} rounded-xl overflow-hidden flex flex-col justify-between">
+              <div class="aspect-[4/3] bg-slate-100 border-b border-slate-200 overflow-hidden relative flex items-center justify-center">
+                <img src="${escapeHtml(url)}" alt="${escapeHtml(file.name)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                <span class="hidden text-xs text-slate-400 p-4 text-center">Preview unavailable</span>
+                ${isActiveProfile ? '<span class="absolute top-2 left-2 px-2 py-0.5 text-[11px] font-semibold bg-blue-600 text-white rounded-md shadow">Active Profile Photo</span>' : ''}
+              </div>
+              <div class="p-4 space-y-3">
+                <p class="text-xs font-mono text-slate-700 truncate">${escapeHtml(file.name)}</p>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <button type="button" data-copy-url="${escapeHtml(url)}" class="px-2.5 py-1.5 font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">Copy URL</button>
+                  <button type="button" data-set-profile="${escapeHtml(url)}" class="px-2.5 py-1.5 font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 rounded">${isActiveProfile ? 'Active Profile' : 'Set Profile Photo'}</button>
+                  <button type="button" data-del-media="${escapeHtml(file.name)}" data-media-url="${escapeHtml(url)}" class="px-2.5 py-1.5 font-medium text-red-600 hover:bg-red-50 rounded ml-auto">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-copy-url]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(btn.dataset.copyUrl);
+              showToast('Image URL copied to clipboard.');
+            } catch {
+              showToast('Could not copy automatically.', 'error');
+            }
+          });
+        });
+
+        grid.querySelectorAll('[data-set-profile]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            await saveSiteSettingsPartial({ profile_photo_url: btn.dataset.setProfile }, 'Profile photo updated & synced.');
+            btn.disabled = false;
+          });
+        });
+
+        grid.querySelectorAll('[data-del-media]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const name = btn.dataset.delMedia;
+            const mediaUrl = btn.dataset.mediaUrl;
+            const inUse = currentProfileUrl === mediaUrl || store.projects.some((p) => resolveMediaUrl(p.image_url, true) === mediaUrl);
+            const promptMsg = inUse
+              ? `"${name}" is currently used on your portfolio. Deleting it will replace it with a fallback on the public site. Delete anyway?`
+              : `Delete "${name}" from Storage?`;
+            if (!confirm(promptMsg)) return;
+            const { error } = await sb.storage.from(STORAGE_BUCKET).remove([name]);
+            if (error) return showToast(error.message, 'error');
+            notifyPublicSync('media_delete');
+            showToast('Image deleted from storage.');
+            await loadAllAdminData();
+          });
+        });
+      }
+
+      async function handleMediaUpload(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const progress = document.getElementById('media-upload-progress');
+        progress.classList.remove('hidden');
+
+        try {
+          await uploadImageToPortfolioMedia(file);
+          showToast('Image uploaded to portfolio-media.');
+          await loadAllAdminData();
+        } catch (err) {
+          showToast(`Upload failed: ${err.message}`, 'error');
+        } finally {
+          progress.classList.add('hidden');
+          event.target.value = '';
+        }
+      }
+
+      // =======================================================================
+      // MOBILE SIDEBAR & INITIALIZATION
+      // =======================================================================
+      function openMobileSidebar() {
+        document.getElementById('admin-sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('admin-sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('recheck-connection-btn').addEventListener('click', checkSupabaseConnection);
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          setAuthMessages({});
+          if (!initSupabaseClient()) {
+            setAuthMessages({ error: 'Unable to initialize Supabase client. Please refresh the page.' });
+            return;
+          }
+
+          const email = document.getElementById('login-email').value.trim();
+          const password = document.getElementById('login-password').value;
+          const btn = document.getElementById('login-submit-btn');
+          btn.disabled = true;
+          btn.textContent = 'Signing in...';
+
+          try {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+
+            const isOwner = await verifyOwnerAuthorization(data.user);
+            if (!isOwner) {
+              const rejectedUser = data.user;
+              await sb.auth.signOut();
+              setAuthMessages({
+                error: 'Unauthorized: This authenticated User UUID is not listed as the owner in public.admin_users.',
+                unauthorizedUser: rejectedUser
+              });
+              return;
+            }
+
+            currentUser = data.user;
+            syncOwnerProfileUI(currentUser);
+            setConnectionStatusUI('connected', 'Connected to gxdfyickxhyktzpwmojf.supabase.co');
+            showDashboardView();
+            await loadAllAdminData();
+          } catch (err) {
+            setAuthMessages({ error: err.message || 'Sign in failed.' });
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Sign In to Dashboard';
+          }
+        });
+
+        document.getElementById('copy-auth-sql-btn')?.addEventListener('click', async () => {
+          const sql = document.getElementById('auth-owner-sql')?.textContent || '';
+          if (!sql) return;
+          try {
+            await navigator.clipboard.writeText(sql);
+            showToast('Owner setup SQL copied.');
+          } catch {
+            showToast('Select and copy the SQL snippet manually.', 'error');
+          }
+        });
+
+        document.getElementById('copy-owner-uuid-btn')?.addEventListener('click', async () => {
+          const uuid = currentUser?.id || '';
+          if (!uuid) return;
+          try {
+            await navigator.clipboard.writeText(uuid);
+            showToast('Owner UUID copied.');
+          } catch {
+            showToast('Select and copy your UUID manually.', 'error');
+          }
+        });
+
+        document.getElementById('copy-transfer-sql-btn')?.addEventListener('click', async () => {
+          const sql = document.getElementById('settings-transfer-sql')?.textContent || '';
+          if (!sql) return;
+          try {
+            await navigator.clipboard.writeText(sql);
+            showToast('Owner transfer SQL copied.');
+          } catch {
+            showToast('Select and copy the transfer SQL manually.', 'error');
+          }
+        });
+
+        document.getElementById('forgot-password-btn').addEventListener('click', async () => {
+          setAuthMessages({});
+          if (!initSupabaseClient()) {
+            setAuthMessages({ error: 'Unable to initialize Supabase client. Please refresh the page.' });
+            return;
+          }
+          const email = document.getElementById('login-email').value.trim();
+          if (!email) {
+            setAuthMessages({ error: 'Enter your owner email address above to receive a password reset link.' });
+            return;
+          }
+          const { error } = await sb.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.href.split('#')[0]
+          });
+          if (error) {
+            setAuthMessages({ error: error.message });
+          } else {
+            setAuthMessages({ info: 'Password reset link sent if that email exists in Supabase Authentication.' });
+          }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+          if (sb) await sb.auth.signOut();
+          currentUser = null;
+          syncOwnerProfileUI(null);
+          showAuthView();
+          showToast('Signed out.');
+        });
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('open-sidebar-btn').addEventListener('click', openMobileSidebar);
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+        document.getElementById('admin-modal-close').addEventListener('click', closeModal);
+        document.getElementById('admin-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'admin-modal') closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        document.getElementById('refresh-all-btn').addEventListener('click', loadAllAdminData);
+        document.getElementById('admin-retry-btn').addEventListener('click', loadAllAdminData);
+
+        document.getElementById('add-project-btn').addEventListener('click', () => openProjectEditor(null));
+        document.getElementById('projects-search').addEventListener('input', renderProjectsTable);
+        document.getElementById('projects-status-filter').addEventListener('change', renderProjectsTable);
+
+        document.getElementById('add-service-btn').addEventListener('click', () => openServiceEditor(null));
+        document.getElementById('add-skill-btn').addEventListener('click', () => openSkillEditor(null));
+        document.getElementById('add-social-btn').addEventListener('click', () => openSocialEditor(null));
+
+        document.getElementById('messages-search').addEventListener('input', renderMessagesList);
+        document.querySelectorAll('.msg-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            msgFilter = btn.dataset.msgFilter;
+            document.querySelectorAll('.msg-filter-btn').forEach((b) => {
+              const active = b.dataset.msgFilter === msgFilter;
+              b.classList.toggle('bg-white', active);
+              b.classList.toggle('text-slate-900', active);
+              b.classList.toggle('shadow-sm', active);
+              b.classList.toggle('text-slate-600', !active);
+            });
+            renderMessagesList();
+          });
+        });
+
+        document.getElementById('media-upload-input').addEventListener('change', handleMediaUpload);
+
+        const contentProfileInput = document.getElementById('content-profile-url');
+        const contentProfilePreview = document.getElementById('content-profile-preview');
+        const contentProfileFallback = document.getElementById('content-profile-fallback');
+        if (contentProfilePreview) {
+          contentProfilePreview.addEventListener('error', () => {
+            contentProfilePreview.classList.add('hidden');
+            contentProfileFallback?.classList.remove('hidden');
+          });
+        }
+        contentProfileInput?.addEventListener('input', () => updateContentProfilePreview(contentProfileInput.value));
+
+        document.getElementById('content-profile-picker')?.addEventListener('change', (e) => {
+          if (e.target.value && contentProfileInput) {
+            contentProfileInput.value = e.target.value;
+            updateContentProfilePreview(e.target.value);
+          }
+        });
+
+        document.getElementById('content-profile-upload')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const statusEl = document.getElementById('content-profile-upload-status');
+          if (statusEl) {
+            statusEl.textContent = 'Uploading profile photo to portfolio-media...';
+            statusEl.className = 'text-xs text-blue-700';
+            statusEl.classList.remove('hidden');
+          }
+          try {
+            const { publicUrl } = await uploadImageToPortfolioMedia(file);
+            if (contentProfileInput) contentProfileInput.value = publicUrl;
+            updateContentProfilePreview(publicUrl);
+            const saved = await saveSiteSettingsPartial(
+              { profile_photo_url: publicUrl },
+              'Profile photo uploaded, saved & synced.'
+            );
+            if (saved && statusEl) {
+              statusEl.textContent = 'Profile photo uploaded and published to index.html.';
+              statusEl.className = 'text-xs text-emerald-700 font-medium';
+            }
+          } catch (err) {
+            if (statusEl) {
+              statusEl.textContent = `Upload failed: ${err.message}`;
+              statusEl.className = 'text-xs text-red-700';
+            }
+            showToast(`Upload failed: ${err.message}`, 'error');
+          } finally {
+            e.target.value = '';
+          }
+        });
+
+        document.getElementById('content-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('content-save-btn');
+          const statusEl = document.getElementById('content-save-status');
+          const fd = new FormData(e.target);
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          if (statusEl) statusEl.textContent = 'Saving changes to Supabase...';
+
+          const ok = await saveSiteSettingsPartial({
+            website_name: String(fd.get('website_name') || '').trim(),
+            personal_name: String(fd.get('personal_name') || '').trim(),
+            profession: String(fd.get('profession') || '').trim(),
+            location: String(fd.get('location') || '').trim(),
+            availability_status: String(fd.get('availability_status') || '').trim(),
+            footer_tagline: String(fd.get('footer_tagline') || '').trim(),
+            hero_heading: String(fd.get('hero_heading') || '').trim(),
+            hero_description: String(fd.get('hero_description') || '').trim(),
+            about_me: String(fd.get('about_me') || '').trim(),
+            profile_photo_url: String(fd.get('profile_photo_url') || '').trim()
+          }, 'Website content saved & synced to index.html.');
+
+          btn.disabled = false;
+          btn.textContent = 'Save Website Content';
+          if (statusEl) {
+            statusEl.textContent = ok
+              ? `Saved & synced at ${new Date().toLocaleTimeString()}`
+              : 'Save failed. Check error toast.';
+          }
+        });
+
+        document.getElementById('contact-settings-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          const fd = new FormData(e.target);
+          const whatsappNumber = String(fd.get('whatsapp_number') || '').trim();
+          const businessEmail = String(fd.get('business_email') || '').trim();
+          const contactEmail = String(fd.get('contact_email') || '').trim();
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+          }
+
+          const ok = await saveSiteSettingsPartial({
+            whatsapp_number: whatsappNumber,
+            business_email: businessEmail,
+            contact_email: contactEmail
+          }, 'Contact details saved & synced.');
+
+          if (ok && sb) {
+            const digits = whatsappNumber.replace(/[^0-9]/g, '');
+            if (digits) {
+              await sb.from('social_links').update({ url: `https://wa.me/${digits}` }).ilike('platform', 'whatsapp');
+            }
+            if (contactEmail) {
+              await sb.from('social_links').update({ url: `mailto:${contactEmail}` }).ilike('platform', 'email');
+            }
+            notifyPublicSync('contact_settings');
+            await loadAllAdminData();
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Save Contact Details';
+          }
+        });
+
+        document.getElementById('general-settings-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const form = e.target;
+          const submitBtn = form.querySelector('button[type="submit"]');
+          const fd = new FormData(form);
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+          }
+          await saveSiteSettingsPartial({
+            seo_title: String(fd.get('seo_title') || '').trim(),
+            seo_description: String(fd.get('seo_description') || '').trim(),
+            maintenance_message: String(fd.get('maintenance_message') || '').trim(),
+            show_about: form.elements.show_about.checked,
+            show_services: form.elements.show_services.checked,
+            show_projects: form.elements.show_projects.checked,
+            show_skills: form.elements.show_skills.checked,
+            show_why_me: form.elements.show_why_me.checked,
+            show_process: form.elements.show_process.checked,
+            show_contact: form.elements.show_contact.checked,
+            maintenance_mode: form.elements.maintenance_mode.checked
+          }, 'General settings saved & synced.');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Save General Settings';
+          }
+        });
+
+        checkSessionAndEnterDashboard();
+        refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>

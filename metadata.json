@@ -1,0 +1,6 @@
+{
+  "name": "WebSewa Nepal — Ratan Bahadur Sunar Portfolio",
+  "description": "Personal developer portfolio and Supabase-backed CMS admin dashboard for Ratan Bahadur Sunar (WebSewa Nepal), Nepalgunj, Nepal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
